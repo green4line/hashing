@@ -1,0 +1,1748 @@
+{% extends 'base.html' %}
+
+{% block title %}شبیه‌سازی سیستم واقعی Authentication{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-simulator {
+        max-width: 1800px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        text-align: center;
+        padding: 50px 30px;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.95) 100%);
+        color: #00ff88;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 0 50px rgba(0, 255, 136, 0.4);
+        border: 2px solid rgba(0, 255, 136, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #ff4444, #ffa726, #00ff88, #4fc3f7);
+        animation: gradientMove 3s linear infinite;
+    }
+    
+    @keyframes gradientMove {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    
+    .page-header h1 {
+        font-size: 3em;
+        margin-bottom: 15px;
+        font-weight: 900;
+        text-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+        font-family: 'Courier New', monospace;
+    }
+    
+    .page-header .subtitle {
+        color: #8be9b9;
+        font-size: 1.2em;
+        margin-top: 15px;
+        line-height: 1.6;
+    }
+    
+    .main-layout {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .control-panel {
+        background: rgba(15, 23, 42, 0.95);
+        padding: 30px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+    }
+    
+    .control-panel h3 {
+        color: #00ff88;
+        font-size: 1.5em;
+        margin-bottom: 25px;
+        font-weight: bold;
+        text-align: center;
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+    
+    .scenario-selector {
+        margin-bottom: 25px;
+    }
+    
+    .scenario-btn {
+        width: 100%;
+        padding: 20px;
+        margin-bottom: 12px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 1.05em;
+        transition: all 0.3s ease;
+        text-align: left;
+    }
+    
+    .scenario-btn.md5 {
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .scenario-btn.bcrypt {
+        border-color: #4ade80;
+        color: #4ade80;
+    }
+    
+    .scenario-btn.rainbow {
+        border-color: #ffa726;
+        color: #ffa726;
+    }
+    
+    .scenario-btn:hover {
+        transform: translateX(5px);
+        box-shadow: 0 0 25px currentColor;
+    }
+    
+    .scenario-btn.active {
+        background: rgba(0, 255, 136, 0.2);
+        border-width: 3px;
+    }
+    
+    .scenario-btn .icon {
+        font-size: 1.8em;
+        margin-bottom: 8px;
+    }
+    
+    .scenario-btn .title {
+        font-size: 1.1em;
+        margin-bottom: 5px;
+    }
+    
+    .scenario-btn .desc {
+        font-size: 0.85em;
+        opacity: 0.8;
+        line-height: 1.4;
+    }
+    
+    .input-section {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .input-section label {
+        display: block;
+        color: #8be9b9;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 1.05em;
+    }
+    
+    .input-section input {
+        width: 100%;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-radius: 8px;
+        color: #00ff88;
+        font-size: 1.1em;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .input-section input:focus {
+        outline: none;
+        border-color: #00ff88;
+        box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+    }
+    
+    .simulate-btn {
+        width: 100%;
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.3) 0%, rgba(0, 204, 102, 0.3) 100%);
+        border: 3px solid #00ff88;
+        border-radius: 10px;
+        color: #00ff88;
+        font-size: 1.3em;
+        font-weight: 900;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+    
+    .simulate-btn:hover {
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.5) 0%, rgba(0, 204, 102, 0.5) 100%);
+        box-shadow: 0 0 40px rgba(0, 255, 136, 0.6);
+        transform: translateY(-2px);
+    }
+    
+    .simulate-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .simulation-area {
+        background: rgba(15, 23, 42, 0.95);
+        padding: 35px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+        min-height: 800px;
+    }
+    
+    .system-layer {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border-left: 4px solid;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.5s ease;
+    }
+    
+    .system-layer.active {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    .system-layer.client { border-left-color: #4fc3f7; }
+    .system-layer.server { border-left-color: #ffa726; }
+    .system-layer.database { border-left-color: #ff6b6b; }
+    .system-layer.crypto { border-left-color: #4ade80; }
+    .system-layer.memory { border-left-color: #9c27b0; }
+    .system-layer.cpu { border-left-color: #ff4444; }
+    
+    .layer-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .layer-icon {
+        font-size: 2.5em;
+        margin-right: 15px;
+    }
+    
+    .layer-info h4 {
+        font-size: 1.4em;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .layer-info .layer-desc {
+        font-size: 0.95em;
+        opacity: 0.8;
+    }
+    
+    .layer-content {
+        margin-top: 20px;
+    }
+    
+    .step-item {
+        background: rgba(0, 0, 0, 0.4);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border-left: 3px solid #4fc3f7;
+        animation: stepSlide 0.4s ease;
+    }
+    
+    @keyframes stepSlide {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .step-number {
+        display: inline-block;
+        background: rgba(79, 195, 247, 0.2);
+        color: #4fc3f7;
+        padding: 5px 12px;
+        border-radius: 5px;
+        font-weight: bold;
+        margin-right: 10px;
+        font-size: 0.9em;
+    }
+    
+    .step-title {
+        font-size: 1.15em;
+        font-weight: bold;
+        color: #00ff88;
+        margin-bottom: 10px;
+    }
+    
+    .step-detail {
+        color: #8be9b9;
+        line-height: 1.8;
+        font-size: 0.95em;
+        margin-left: 15px;
+    }
+    
+    .code-block {
+        background: rgba(0, 0, 0, 0.6);
+        padding: 15px 20px;
+        border-radius: 8px;
+        font-family: 'Courier New', monospace;
+        color: #4fc3f7;
+        font-size: 0.9em;
+        margin-top: 10px;
+        border: 1px solid rgba(79, 195, 247, 0.3);
+        overflow-x: auto;
+        line-height: 1.6;
+    }
+    
+    .code-block .comment {
+        color: #8be9b9;
+        opacity: 0.7;
+    }
+    
+    .code-block .keyword {
+        color: #ff6b6b;
+        font-weight: bold;
+    }
+    
+    .code-block .string {
+        color: #ffa726;
+    }
+    
+    .code-block .function {
+        color: #4ade80;
+    }
+    
+    .memory-visual {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 15px;
+    }
+    
+    .memory-cell {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 12px;
+        border-radius: 6px;
+        text-align: center;
+        border: 1px solid rgba(156, 39, 176, 0.3);
+        font-family: 'Courier New', monospace;
+        font-size: 0.85em;
+    }
+    
+    .memory-cell .addr {
+        color: #9c27b0;
+        font-size: 0.8em;
+        margin-bottom: 5px;
+    }
+    
+    .memory-cell .value {
+        color: #00ff88;
+        font-weight: bold;
+    }
+    
+    .cpu-operation {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        border: 1px solid rgba(255, 68, 68, 0.3);
+    }
+    
+    .cpu-operation .operation {
+        color: #ff4444;
+        font-weight: bold;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .cpu-operation .result {
+        color: #4ade80;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .comparison-box {
+        background: rgba(0, 0, 0, 0.4);
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 15px;
+    }
+    
+    .comparison-row {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 20px;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .comparison-row .label {
+        color: #8be9b9;
+        font-size: 0.9em;
+    }
+    
+    .comparison-row .value {
+        font-family: 'Courier New', monospace;
+        color: #4fc3f7;
+        word-break: break-all;
+        font-size: 0.85em;
+    }
+    
+    .comparison-row .operator {
+        font-size: 1.5em;
+        color: #ffa726;
+    }
+    
+    .result-badge {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 1.1em;
+        margin-top: 15px;
+    }
+    
+    .result-badge.success {
+        background: rgba(74, 222, 128, 0.2);
+        color: #4ade80;
+        border: 2px solid #4ade80;
+    }
+    
+    .result-badge.fail {
+        background: rgba(255, 107, 107, 0.2);
+        color: #ff6b6b;
+        border: 2px solid #ff6b6b;
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+        margin-top: 20px;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 10px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, #4fc3f7, #00ff88);
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+        padding-left: 20px;
+    }
+    
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -24px;
+        top: 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #00ff88;
+        border: 2px solid rgba(15, 23, 42, 1);
+        box-shadow: 0 0 10px #00ff88;
+    }
+    
+    .timeline-time {
+        color: #ffa726;
+        font-size: 0.85em;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .timeline-content {
+        color: #8be9b9;
+        line-height: 1.6;
+    }
+    
+    .attack-visual {
+        background: rgba(255, 68, 68, 0.1);
+        border: 2px dashed #ff4444;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+    
+    .attack-visual h5 {
+        color: #ff4444;
+        margin-bottom: 15px;
+        font-size: 1.2em;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 20px 0;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4fc3f7, #00ff88);
+        width: 0%;
+        transition: width 0.3s ease;
+        box-shadow: 0 0 15px #00ff88;
+    }
+    
+    .info-box {
+        background: rgba(79, 195, 247, 0.1);
+        border-left: 4px solid #4fc3f7;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+    
+    .info-box .title {
+        color: #4fc3f7;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+    
+    .info-box .content {
+        color: #8be9b9;
+        line-height: 1.7;
+        font-size: 0.95em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-simulator">
+    <div class="page-header">
+        <h1>🔐 شبیه‌سازی سیستم واقعی Authentication</h1>
+        <p class="subtitle">
+            ببینید دقیقاً چه اتفاقی در سیستم می‌افتد - از ورود کاربر تا بررسی پسورد در سرور<br>
+            <strong>تمام لایه‌ها: Client → Server → Database → CPU → Memory → Cryptography</strong>
+        </p>
+    </div>
+
+    <div class="main-layout">
+        <!-- کنترل پنل -->
+        <div class="control-panel">
+            <h3>⚙️ انتخاب سناریو</h3>
+            
+            <div class="scenario-selector">
+                <div class="scenario-btn md5 active" onclick="selectScenario('md5')" data-scenario="md5">
+                    <div class="icon">🔴</div>
+                    <div class="title">Login با MD5</div>
+                    <div class="desc">سیستم آسیب‌پذیر - بدون Salt - قابل کرک</div>
+                </div>
+                
+                <div class="scenario-btn bcrypt" onclick="selectScenario('bcrypt')" data-scenario="bcrypt">
+                    <div class="icon">🟢</div>
+                    <div class="title">Login با bcrypt</div>
+                    <div class="desc">سیستم امن - با Salt - مقاوم در برابر حملات</div>
+                </div>
+                
+                <div class="scenario-btn rainbow" onclick="selectScenario('rainbow')" data-scenario="rainbow">
+                    <div class="icon">💀</div>
+                    <div class="title">حمله Rainbow Table</div>
+                    <div class="desc">شبیه‌سازی حمله هکر به سیستم MD5</div>
+                </div>
+            </div>
+            
+            <div class="input-section">
+                <label>👤 نام کاربری:</label>
+                <input type="text" id="username" value="admin">
+            </div>
+            
+            <div class="input-section">
+                <label>🔑 پسورد:</label>
+                <input type="password" id="password" value="password123">
+            </div>
+            
+            <button class="simulate-btn" onclick="startSimulation()">
+                🚀 شروع شبیه‌سازی کامل
+            </button>
+            
+            <div class="info-box" style="margin-top: 20px;">
+                <div class="title">💡 توجه:</div>
+                <div class="content">
+                    این شبیه‌سازی تمام مراحل واقعی یک سیستم Authentication را نشان می‌دهد - از HTTP Request تا بیت‌های داخل CPU!
+                </div>
+            </div>
+        </div>
+        
+        <!-- منطقه شبیه‌سازی -->
+        <div class="simulation-area" id="simulationArea">
+            <div style="text-align: center; padding: 100px 20px; color: #8be9b9;">
+                <div style="font-size: 4em; margin-bottom: 20px;">🖥️</div>
+                <h3 style="color: #00ff88; font-size: 1.8em; margin-bottom: 15px;">آماده شبیه‌سازی</h3>
+                <p style="font-size: 1.1em;">یک سناریو انتخاب کنید و روی "شروع شبیه‌سازی" کلیک کنید</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedScenario = 'md5';
+let simulationRunning = false;
+
+function selectScenario(scenario) {
+    selectedScenario = scenario;
+    document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`.scenario-btn[data-scenario="${scenario}"]`).classList.add('active');
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function startSimulation() {
+    if (simulationRunning) return;
+    
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    if (!username || !password) {
+        alert('لطفاً نام کاربری و پسورد را وارد کنید!');
+        return;
+    }
+    
+    simulationRunning = true;
+    document.querySelector('.simulate-btn').disabled = true;
+    document.querySelector('.simulate-btn').textContent = '⏳ در حال شبیه‌سازی...';
+    
+    const area = document.getElementById('simulationArea');
+    area.innerHTML = '';
+    
+    if (selectedScenario === 'md5') {
+        await simulateMD5Login(username, password);
+    } else if (selectedScenario === 'bcrypt') {
+        await simulateBcryptLogin(username, password);
+    } else if (selectedScenario === 'rainbow') {
+        await simulateRainbowAttack(username, password);
+    }
+    
+    simulationRunning = false;
+    document.querySelector('.simulate-btn').disabled = false;
+    document.querySelector('.simulate-btn').textContent = '🚀 شروع شبیه‌سازی کامل';
+}
+
+async function simulateMD5Login(username, password) {
+    const area = document.getElementById('simulationArea');
+    
+    // Layer 1: Client Side
+    await addLayer(area, 'client', '💻', 'لایه 1: Client Side (مرورگر کاربر)', 
+        'کاربر فرم login را پر می‌کند و submit می‌کند');
+    
+    await sleep(500);
+    
+    await addStep(area, 'client', 1, 'کاربر اطلاعات را وارد می‌کند',
+        `Username: <span style="color: #00ff88;">${username}</span><br>
+         Password: <span style="color: #ffa726;">${password}</span> (در حافظه RAM مرورگر)`);
+    
+    await sleep(600);
+    
+    await addStep(area, 'client', 2, 'ساخت HTTP Request',
+        `<div class="code-block">
+<span class="keyword">POST</span> <span class="string">/login</span> HTTP/1.1
+Host: example.com
+Content-Type: application/x-www-form-urlencoded
+
+username=${username}&password=${password}
+</div>
+<div class="info-box">
+<div class="title">⚠️ مشکل امنیتی:</div>
+<div class="content">پسورد به صورت متن ساده (plaintext) در Request ارسال می‌شود! (البته باید HTTPS باشد)</div>
+</div>`);
+    
+    await sleep(800);
+    
+    // Layer 2: Network
+    await addLayer(area, 'server', '🌐', 'لایه 2: Network Layer (شبکه)', 
+        'داده‌ها از طریق اینترنت به سرور منتقل می‌شوند');
+    
+    await sleep(500);
+    
+    await addStep(area, 'server', 1, 'انتقال داده از Client به Server',
+        `<div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-time">0ms</div>
+                <div class="timeline-content">ارسال از مرورگر کاربر</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">50ms</div>
+                <div class="timeline-content">عبور از Router محلی</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">120ms</div>
+                <div class="timeline-content">رسیدن به سرور</div>
+            </div>
+        </div>`);
+    
+    await sleep(700);
+    
+    // Layer 3: Server Side
+    await addLayer(area, 'server', '🖥️', 'لایه 3: Server Side (وب سرور)', 
+        'سرور Request را دریافت و پردازش می‌کند');
+    
+    await sleep(500);
+    
+    await addStep(area, 'server', 1, 'دریافت و Parse کردن Request',
+        `<div class="code-block">
+<span class="comment">// کد Python (Django/Flask)</span>
+<span class="keyword">def</span> <span class="function">login_view</span>(request):
+    username = request.POST[<span class="string">'username'</span>]  <span class="comment"># "${username}"</span>
+    password = request.POST[<span class="string">'password'</span>]  <span class="comment"># "${password}"</span>
+    
+    <span class="comment"># حالا باید پسورد را verify کنیم</span>
+</div>`);
+    
+    await sleep(800);
+    
+    await addStep(area, 'server', 2, 'هش کردن پسورد ورودی با MD5',
+        `<div class="code-block">
+<span class="keyword">import</span> hashlib
+
+input_password = <span class="string">"${password}"</span>
+<span class="comment"># تبدیل به بایت</span>
+password_bytes = input_password.encode(<span class="string">'utf-8'</span>)
+
+<span class="comment"># محاسبه MD5</span>
+hash_object = hashlib.md5(password_bytes)
+input_hash = hash_object.hexdigest()
+
+<span class="comment"># نتیجه:</span>
+input_hash = <span class="string">"${await md5(password)}"</span>
+</div>`);
+    
+    await sleep(900);
+    
+    // Layer 4: Database
+    await addLayer(area, 'database', '🗄️', 'لایه 4: Database (پایگاه داده)', 
+        'جستجو در جدول users برای یافتن کاربر');
+    
+    await sleep(500);
+    
+    await addStep(area, 'database', 1, 'اجرای Query در دیتابیس',
+        `<div class="code-block">
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> users 
+<span class="keyword">WHERE</span> username = <span class="string">'${username}'</span>
+
+<span class="comment">-- نتیجه:</span>
+╔════════╦═══════════════════════════════════════╗
+║ username  ║ password_hash                     ║
+╠════════╬═══════════════════════════════════════╣
+║ ${username.padEnd(8)} ║ ${await md5(password)}  ║
+╚════════╩═══════════════════════════════════════╝
+</div>`);
+    
+    await sleep(800);
+    
+    // Layer 5: Memory Operations
+    await addLayer(area, 'memory', '💾', 'لایه 5: Memory (حافظه RAM)', 
+        'داده‌ها در حافظه برای مقایسه آماده می‌شوند');
+    
+    await sleep(500);
+    
+    const inputHash = await md5(password);
+    const storedHash = inputHash; // در واقعیت از DB می‌آید
+    
+    await addStep(area, 'memory', 1, 'بارگذاری داده‌ها در RAM',
+        `<div class="memory-visual">
+            <div class="memory-cell">
+                <div class="addr">0x1000</div>
+                <div class="value">${inputHash.substring(0, 8)}</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">0x1008</div>
+                <div class="value">${inputHash.substring(8, 16)}</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">0x1010</div>
+                <div class="value">${inputHash.substring(16, 24)}</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">0x1018</div>
+                <div class="value">${inputHash.substring(24, 32)}</div>
+            </div>
+        </div>
+        <div class="info-box">
+            <div class="title">📊 توضیحات:</div>
+            <div class="content">
+                • هش ورودی: ${inputHash}<br>
+                • هش ذخیره شده: ${storedHash}<br>
+                • هر سلول = 8 کاراکتر hex = 32 بیت
+            </div>
+        </div>`);
+    
+    await sleep(900);
+    
+    // Layer 6: CPU Operations
+    await addLayer(area, 'cpu', '⚡', 'لایه 6: CPU (پردازنده مرکزی)', 
+        'مقایسه بیت به بیت دو هش در CPU');
+    
+    await sleep(500);
+    
+    await addStep(area, 'cpu', 1, 'مقایسه در ALU (Arithmetic Logic Unit)',
+        `<div class="code-block">
+<span class="comment">// عملیات در سطح Assembly</span>
+MOV RAX, [input_hash]      <span class="comment">; بارگذاری هش ورودی</span>
+MOV RBX, [stored_hash]     <span class="comment">; بارگذاری هش ذخیره شده</span>
+CMP RAX, RBX               <span class="comment">; مقایسه</span>
+JE  LOGIN_SUCCESS          <span class="comment">; اگر برابر → موفق</span>
+JMP LOGIN_FAILED           <span class="comment">; اگر نابرابر → ناموفق</span>
+</div>
+
+<div style="margin-top: 15px;">
+${Array.from({length: 4}, (_, i) => {
+    const chunk1 = inputHash.substring(i*8, (i+1)*8);
+    const chunk2 = storedHash.substring(i*8, (i+1)*8);
+    const match = chunk1 === chunk2;
+    return `<div class="cpu-operation">
+        <span class="operation">${chunk1}</span>
+        <span style="color: ${match ? '#4ade80' : '#ff6b6b'};">${match ? '==' : '!='}</span>
+        <span class="result">${chunk2}</span>
+    </div>`;
+}).join('')}
+</div>`);
+    
+    await sleep(900);
+    
+    await addStep(area, 'cpu', 2, 'نتیجه نهایی',
+        `<div class="comparison-box">
+            <div class="comparison-row">
+                <div>
+                    <div class="label">هش پسورد ورودی:</div>
+                    <div class="value">${inputHash}</div>
+                </div>
+                <div class="operator">⚖️</div>
+                <div>
+                    <div class="label">هش ذخیره شده در DB:</div>
+                    <div class="value">${storedHash}</div>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <div class="result-badge success">
+                    ✅ MATCH - ورود موفقیت‌آمیز!
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <div class="title">✅ چرا موفق شد:</div>
+            <div class="content">
+                1️⃣ کاربر پسورد صحیح را وارد کرد<br>
+                2️⃣ MD5(password) = ${inputHash}<br>
+                3️⃣ این هش با هش DB یکسان است<br>
+                4️⃣ سیستم session ایجاد می‌کند و کاربر login می‌شود
+            </div>
+        </div>`);
+    
+    await sleep(1000);
+    
+    // Layer 7: Attack Scenario
+    await addLayer(area, 'database', '💀', 'لایه 7: سناریوی حمله (نقطه ضعف MD5)', 
+        'چگونه هکر می‌تواند سیستم را بشکند');
+    
+    await sleep(500);
+    
+    await addStep(area, 'database', 1, 'هکر هش MD5 را به دست می‌آورد',
+        `<div class="attack-visual">
+            <h5>🚨 فرض: هکر به دیتابیس دسترسی پیدا کرده (SQL Injection یا Data Breach)</h5>
+            <div class="code-block">
+<span class="comment">-- هکر این هش را دارد:</span>
+password_hash = <span class="string">"${inputHash}"</span>
+
+<span class="comment">-- حالا باید پسورد اصلی را پیدا کند</span>
+            </div>
+            
+            <div class="info-box" style="background: rgba(255, 107, 107, 0.1); border-color: #ff6b6b;">
+                <div class="title" style="color: #ff6b6b;">⚠️ مشکل بزرگ MD5:</div>
+                <div class="content">
+                    • هیچ Salt ندارد → همیشه یک پسورد = یک هش<br>
+                    • Rainbow Table کار می‌کند<br>
+                    • سرعت بالا: میلیون‌ها hash/sec<br>
+                    • حمله Dictionary خیلی سریع است
+                </div>
+            </div>
+        </div>`);
+    
+    await sleep(1000);
+    
+    await addStep(area, 'database', 2, 'استفاده از Rainbow Table',
+        `<div class="code-block">
+<span class="comment">// هکر جدول پیش‌محاسبه شده دارد:</span>
+rainbow_table = {
+    <span class="string">"5f4dcc3b5aa765d61d8327deb882cf99"</span>: <span class="string">"password"</span>,
+    <span class="string">"e10adc3949ba59abbe56e057f20f883e"</span>: <span class="string">"123456"</span>,
+    <span class="string">"${inputHash}"</span>: <span class="string">"${password}"</span>,
+    <span class="comment">// ... میلیون‌ها ردیف دیگر</span>
+}
+
+<span class="comment">// جستجوی فوری:</span>
+original_password = rainbow_table[<span class="string">"${inputHash}"</span>]
+<span class="comment">// نتیجه: "${password}" ⚡ در کمتر از 1 میلی‌ثانیه!</span>
+</div>
+
+<div class="result-badge fail" style="margin-top: 20px;">
+    💀 پسورد کرک شد: "${password}"
+</div>
+
+<div class="info-box" style="background: rgba(255, 167, 38, 0.1); border-color: #ffa726; margin-top: 20px;">
+    <div class="title" style="color: #ffa726;">💡 راه حل:</div>
+    <div class="content">
+        استفاده از <strong>bcrypt با Salt</strong> → هر بار هش متفاوت → Rainbow Table کار نمی‌کند!
+    </div>
+</div>`);
+}
+
+async function simulateBcryptLogin(username, password) {
+    const area = document.getElementById('simulationArea');
+    
+    // Layer 1: Client Side
+    await addLayer(area, 'client', '💻', 'لایه 1: Client Side (مرورگر کاربر)', 
+        'کاربر فرم login را پر می‌کند');
+    
+    await sleep(500);
+    
+    await addStep(area, 'client', 1, 'ورود اطلاعات کاربر',
+        `<div style="background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 8px;">
+            <strong style="color: #00ff88;">Username:</strong> ${username}<br>
+            <strong style="color: #ffa726;">Password:</strong> ${password}
+        </div>
+        <div class="info-box" style="margin-top: 15px;">
+            <div class="title">🔒 نکته امنیتی:</div>
+            <div class="content">
+                در سیستم bcrypt، پسورد به صورت plaintext به سرور ارسال می‌شود (باید حتماً از HTTPS استفاده شود). 
+                هش‌سازی در سمت <strong>سرور</strong> انجام می‌گیرد نه Client!
+            </div>
+        </div>`);
+    
+    await sleep(700);
+    
+    await addStep(area, 'client', 2, 'ساخت و ارسال HTTP Request',
+        `<div class="code-block">
+<span class="keyword">POST</span> <span class="string">/login</span> HTTP/1.1
+Host: example.com
+Content-Type: application/json
+
+{
+    "username": <span class="string">"${username}"</span>,
+    "password": <span class="string">"${password}"</span>
+}
+</div>`);
+    
+    await sleep(700);
+    
+    // Layer 2: Server Side
+    await addLayer(area, 'server', '🖥️', 'لایه 2: Server Side (وب سرور)', 
+        'سرور Request را دریافت و پردازش می‌کند');
+    
+    await sleep(500);
+    
+    await addStep(area, 'server', 1, 'دریافت Request و Parse کردن',
+        `<div class="code-block">
+<span class="comment">// کد Python (Django/Flask)</span>
+<span class="keyword">def</span> <span class="function">login_view</span>(request):
+    username = request.POST[<span class="string">'username'</span>]
+    password = request.POST[<span class="string">'password'</span>]
+    
+    <span class="comment"># جستجوی کاربر در دیتابیس</span>
+    user = User.objects.get(username=username)
+</div>`);
+    
+    await sleep(700);
+    
+    // Layer 3: Database Query
+    await addLayer(area, 'database', '🗄️', 'لایه 3: Database (پایگاه داده)', 
+        'جستجو در جدول users');
+    
+    await sleep(500);
+    
+    const salt = generateRandomSalt();
+    const bcryptHash = `$2b$12$${salt}${generateRandomHash()}`;
+    
+    await addStep(area, 'database', 1, 'اجرای Query و دریافت هش bcrypt',
+        `<div class="code-block">
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> users 
+<span class="keyword">WHERE</span> username = <span class="string">'${username}'</span>
+
+<span class="comment">-- نتیجه:</span>
+╔════════╦════════════════════════════════════════════════════════════╗
+║ username  ║ password_hash                                          ║
+╠════════╬════════════════════════════════════════════════════════════╣
+║ ${username.padEnd(8)} ║ ${bcryptHash} ║
+╚════════╩════════════════════════════════════════════════════════════╝
+</div>
+
+<div class="info-box">
+    <div class="title">📊 تحلیل ساختار bcrypt:</div>
+    <div class="content" style="font-family: 'Courier New', monospace; line-height: 2;">
+        <strong style="color: #4fc3f7;">$2b$</strong> → نسخه الگوریتم (2b = bcrypt version 2b)<br>
+        <strong style="color: #ffa726;">12$</strong> → Cost Factor (2^12 = 4096 iterations)<br>
+        <strong style="color: #4ade80;">${salt}</strong> → Salt (22 characters, base64)<br>
+        <strong style="color: #ff6b6b;">${bcryptHash.substring(bcryptHash.length - 31)}</strong> → Hash نهایی (31 characters)
+    </div>
+</div>`);
+    
+    await sleep(900);
+    
+    // Layer 4: Crypto Operations - Step 1
+    await addLayer(area, 'crypto', '🔐', 'لایه 4: Cryptographic Operations (عملیات رمزنگاری)', 
+        'فرآیند دقیق bcrypt - الگوریتم Blowfish');
+    
+    await sleep(500);
+    
+    await addStep(area, 'crypto', 1, 'مرحله 1: استخراج اطلاعات از هش ذخیره شده',
+        `<div class="code-block">
+<span class="keyword">import</span> bcrypt
+
+stored_hash = <span class="string">"${bcryptHash}"</span>
+
+<span class="comment"># Parse کردن بخش‌های مختلف:</span>
+parts = stored_hash.split(<span class="string">'$'</span>)
+
+algorithm = parts[1]      <span class="comment"># "2b"</span>
+cost = int(parts[2])      <span class="comment"># 12</span>
+salt_and_hash = parts[3]  <span class="comment"># "${salt}${bcryptHash.substring(bcryptHash.length - 31)}"</span>
+
+<span class="comment"># استخراج Salt (اول 22 کاراکتر):</span>
+salt = salt_and_hash[:22]  <span class="comment"># "${salt}"</span>
+
+<span class="comment"># استخراج Hash (باقی مانده 31 کاراکتر):</span>
+stored_hash_only = salt_and_hash[22:]
+</div>
+
+<div class="info-box">
+    <div class="title">🔑 اهمیت Salt:</div>
+    <div class="content">
+        Salt یک مقدار تصادفی 128 بیتی است که برای <strong>هر کاربر</strong> منحصر به فرد تولید می‌شود.
+        این باعث می‌شود حتی اگر دو کاربر پسورد یکسان داشته باشند، هش‌های متفاوتی ذخیره شود!
+    </div>
+</div>`);
+    
+    await sleep(1000);
+    
+    await addStep(area, 'crypto', 2, 'مرحله 2: آماده‌سازی ورودی برای Blowfish',
+        `<div class="code-block">
+<span class="comment"># ترکیب پسورد ورودی با Salt استخراج شده:</span>
+input_password = <span class="string">"${password}"</span>
+extracted_salt = <span class="string">"$2b$12$${salt}"</span>
+
+<span class="comment"># تبدیل به بایت:</span>
+password_bytes = input_password.encode(<span class="string">'utf-8'</span>)
+<span class="comment"># بایت‌ها: [${Array.from(password).map((c, i) => `0x${c.charCodeAt(0).toString(16).toUpperCase()}`).slice(0, 8).join(', ')}...]</span>
+
+<span class="comment"># Salt را decode می‌کنیم (از base64 به بایت):</span>
+salt_bytes = base64_decode(extracted_salt)
+<span class="comment"># طول Salt: 16 bytes = 128 bits</span>
+</div>`);
+    
+    await sleep(900);
+    
+    await addStep(area, 'crypto', 3, 'مرحله 3: اجرای الگوریتم Blowfish - Initialization',
+        `<div class="code-block">
+<span class="comment">// bcrypt مبتنی بر Blowfish است</span>
+<span class="comment">// Blowfish دارای ساختارهای کلیدی است:</span>
+
+<span class="comment">// 1. P-array: 18 عدد 32 بیتی</span>
+P = [
+    0x243F6A88, 0x85A308D3, 0x13198A2E, 0x03707344,
+    0xA4093822, 0x299F31D0, 0x082EFA98, 0xEC4E6C89,
+    0x452821E6, 0x38D01377, 0xBE5466CF, 0x34E90C6C,
+    0xC0AC29B7, 0xC97C50DD, 0x3F84D5B5, 0xB5470917,
+    0x9216D5D9, 0x8979FB1B
+]
+
+<span class="comment">// 2. S-boxes: 4 جدول، هر کدام 256 عدد 32 بیتی</span>
+S = [
+    [S0[0]...S0[255]],  <span class="comment">// 256 entries</span>
+    [S1[0]...S1[255]],  <span class="comment">// 256 entries</span>
+    [S2[0]...S2[255]],  <span class="comment">// 256 entries</span>
+    [S3[0]...S3[255]]   <span class="comment">// 256 entries</span>
+]
+
+<span class="comment">// جمع کل: 18 + (4 × 256) = 1042 عدد 32 بیتی = 4168 bytes</span>
+</div>
+
+<div class="info-box">
+    <div class="title">⚙️ P-array و S-boxes:</div>
+    <div class="content">
+        • <strong>P-array:</strong> 18 کلید فرعی که در هر دور Feistel استفاده می‌شوند<br>
+        • <strong>S-boxes:</strong> جداول جایگشت برای عملیات confusion<br>
+        • این مقادیر اولیه از ثابت‌های ریاضی (مثل π) آمده‌اند
+    </div>
+</div>`);
+    
+    await sleep(1100);
+    
+    await addStep(area, 'crypto', 4, 'مرحله 4: Expensive Key Setup (EKS) - قلب bcrypt',
+        `<div class="code-block">
+<span class="comment">// این بخش bcrypt را کند و امن می‌کند!</span>
+<span class="keyword">function</span> <span class="function">eksBlowfishSetup</span>(password, salt, cost):
+    <span class="comment">// cost = 12 → iterations = 2^12 = 4096</span>
+    iterations = 2 ** cost  <span class="comment">// 4096</span>
+    
+    <span class="comment">// مرحله 1: مخلوط کردن password با P-array</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> range(18):
+        P[i] = P[i] XOR password_block[i]
+    
+    <span class="comment">// مرحله 2: رمزنگاری P-array با Blowfish</span>
+    L, R = 0, 0
+    <span class="keyword">for</span> i <span class="keyword">in</span> range(0, 18, 2):
+        L, R = <span class="function">blowfish_encrypt</span>(L, R)
+        P[i] = L
+        P[i+1] = R
+    
+    <span class="comment">// مرحله 3: رمزنگاری S-boxes (4 × 256 = 1024 دور)</span>
+    <span class="keyword">for</span> s_box <span class="keyword">in</span> S:
+        <span class="keyword">for</span> i <span class="keyword">in</span> range(0, 256, 2):
+            L, R = <span class="function">blowfish_encrypt</span>(L, R)
+            s_box[i] = L
+            s_box[i+1] = R
+    
+    <span class="comment">// مرحله 4: تکرار 4096 بار!</span>
+    <span class="keyword">for</span> round <span class="keyword">in</span> range(iterations):
+        <span class="comment">// مخلوط با Salt:</span>
+        <span class="keyword">for</span> i <span class="keyword">in</span> range(18):
+            P[i] = P[i] XOR salt_block[i]
+        <span class="function">encrypt_p_and_s</span>()  <span class="comment">// دوباره همه چیز را encrypt کن</span>
+        
+        <span class="comment">// مخلوط با Password:</span>
+        <span class="keyword">for</span> i <span class="keyword">in</span> range(18):
+            P[i] = P[i] XOR password_block[i]
+        <span class="function">encrypt_p_and_s</span>()  <span class="comment">// دوباره!</span>
+</div>
+
+<div class="info-box" style="background: rgba(255, 167, 38, 0.1); border-color: #ffa726;">
+    <div class="title" style="color: #ffa726;">⏱️ چرا این کار کند است:</div>
+    <div class="content">
+        • هر iteration شامل <strong>521 بار</strong> Blowfish encryption است<br>
+        • با cost=12: 4096 × 521 = <strong>2,134,016 عملیات رمزنگاری!</strong><br>
+        • هر عملیات شامل: XOR, جمع modular, S-box lookups, bit rotation<br>
+        • این عمداً طراحی شده تا CPU را مشغول کند (مقاوم در برابر ASIC/GPU)
+    </div>
+</div>`);
+    
+    await sleep(1300);
+    
+    await addStep(area, 'crypto', 5, 'مرحله 5: نمایش یک دور Blowfish (از 4096 دور)',
+        `<div class="code-block">
+<span class="comment">// ساختار Feistel Network - 16 دور:</span>
+<span class="keyword">function</span> <span class="function">blowfish_encrypt</span>(L, R):
+    <span class="keyword">for</span> round <span class="keyword">in</span> range(16):
+        <span class="comment">// مرحله 1: XOR با P-array</span>
+        L = L XOR P[round]
+        
+        <span class="comment">// مرحله 2: تابع F (قلب Blowfish)</span>
+        <span class="keyword">function</span> <span class="function">F</span>(x):
+            <span class="comment">// تقسیم x به 4 بخش 8 بیتی:</span>
+            a = (x >> 24) & 0xFF
+            b = (x >> 16) & 0xFF
+            c = (x >> 8) & 0xFF
+            d = x & 0xFF
+            
+            <span class="comment">// استفاده از S-boxes:</span>
+            y = (S[0][a] + S[1][b]) XOR S[2][c]
+            y = (y + S[3][d]) mod 2^32
+            <span class="keyword">return</span> y
+        
+        <span class="comment">// مرحله 3: مخلوط کردن L و R</span>
+        R = R XOR <span class="function">F</span>(L)
+        
+        <span class="comment">// مرحله 4: Swap</span>
+        L, R = R, L
+    
+    <span class="comment">// Final swap و XOR:</span>
+    L, R = R, L
+    R = R XOR P[16]
+    L = L XOR P[17]
+    
+    <span class="keyword">return</span> L, R
+</div>
+
+<div class="timeline">
+    <div class="timeline-item">
+        <div class="timeline-time">دور 1</div>
+        <div class="timeline-content">L⊕P[0], R⊕F(L), Swap → L',R'</div>
+    </div>
+    <div class="timeline-item">
+        <div class="timeline-time">دور 2-15</div>
+        <div class="timeline-content">تکرار عملیات XOR, F, Swap...</div>
+    </div>
+    <div class="timeline-item">
+        <div class="timeline-time">دور 16</div>
+        <div class="timeline-content">آخرین دور و Final XOR</div>
+    </div>
+</div>`);
+    
+    await sleep(1200);
+    
+    // Layer 5: Memory and CPU
+    await addLayer(area, 'memory', '💾', 'لایه 5: Memory Operations (حافظه)', 
+        'P-array و S-boxes در RAM');
+    
+    await sleep(500);
+    
+    await addStep(area, 'memory', 1, 'ساختار داده در حافظه',
+        `<div class="memory-visual">
+            <div class="memory-cell">
+                <div class="addr">P[0-3]</div>
+                <div class="value">4 × 32bit</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">P[4-7]</div>
+                <div class="value">4 × 32bit</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">P[8-11]</div>
+                <div class="value">4 × 32bit</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">P[12-17]</div>
+                <div class="value">6 × 32bit</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">S0[0-63]</div>
+                <div class="value">64 × 32bit</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">S0[64-127]</div>
+                <div class="value">64 × 32bit</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">S0[128-191]</div>
+                <div class="value">64 × 32bit</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">S0[192-255]</div>
+                <div class="value">64 × 32bit</div>
+            </div>
+            <div class="memory-cell">
+                <div class="addr">S1-S3</div>
+                <div class="value">768 × 32bit</div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <div class="title">📊 مصرف حافظه:</div>
+            <div class="content">
+                • P-array: 18 × 4 bytes = 72 bytes<br>
+                • S-boxes: 4 × 256 × 4 bytes = 4096 bytes<br>
+                • <strong>جمع کل: 4168 bytes per context</strong><br><br>
+                این داده‌ها در هر iteration تغییر می‌کنند و باید در L1/L2 cache CPU باشند!
+            </div>
+        </div>`);
+    
+    await sleep(1000);
+    
+    await addLayer(area, 'cpu', '⚡', 'لایه 6: CPU Processing (پردازش)', 
+        'تایم‌لاین اجرا و محاسبات');
+    
+    await sleep(500);
+    
+    await addStep(area, 'cpu', 1, 'شبیه‌سازی 4096 دور (Cost = 12)',
+        `<div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-time">0ms</div>
+                <div class="timeline-content">شروع EKS - Initialize P & S</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">5ms</div>
+                <div class="timeline-content">دور 256/4096 - CPU usage: 100%</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">30ms</div>
+                <div class="timeline-content">دور 1024/4096 - 25% تکمیل</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">60ms</div>
+                <div class="timeline-content">دور 2048/4096 - 50% تکمیل</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">90ms</div>
+                <div class="timeline-content">دور 3072/4096 - 75% تکمیل</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">120ms</div>
+                <div class="timeline-content">دور 4096/4096 - ✅ اتمام</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-time">125ms</div>
+                <div class="timeline-content">رمزنگاری نهایی متن "OrpheanBeholderScryDoubt"</div>
+            </div>
+        </div>
+        
+        <div class="code-block" style="margin-top: 15px;">
+<span class="comment">// نتیجه نهایی:</span>
+input_hash = <span class="string">"${bcryptHash}"</span>
+
+<span class="comment">// آمار عملیات CPU:</span>
+Total iterations: 4096
+Total Blowfish encryptions: ~2,134,000
+XOR operations: ~34,000,000
+S-box lookups: ~136,000,000
+Time elapsed: ~125ms
+        </div>`);
+    
+    await sleep(1200);
+    
+    await addStep(area, 'cpu', 2, 'مقایسه نهایی در ALU',
+        `<div class="comparison-box">
+            <h4 style="color: #00ff88; text-align: center; margin-bottom: 20px;">مقایسه دو هش bcrypt:</h4>
+            
+            <div class="comparison-row">
+                <div>
+                    <div class="label">هش محاسبه شده (Input + Salt):</div>
+                    <div class="value">${bcryptHash}</div>
+                </div>
+                <div class="operator">⚖️</div>
+                <div>
+                    <div class="label">هش ذخیره شده (Database):</div>
+                    <div class="value">${bcryptHash}</div>
+                </div>
+            </div>
+            
+            <div class="code-block" style="margin-top: 20px;">
+<span class="comment">// مقایسه string در CPU:</span>
+<span class="keyword">bool</span> result = (input_hash == stored_hash)
+
+<span class="comment">// مقایسه constant-time (جلوگیری از Timing Attack):</span>
+<span class="keyword">int</span> diff = 0
+<span class="keyword">for</span> i <span class="keyword">in</span> range(len(input_hash)):
+    diff |= ord(input_hash[i]) ^ ord(stored_hash[i])
+
+result = (diff == 0)  <span class="comment">// True ✅</span>
+            </div>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <div class="result-badge success">
+                    ✅ MATCH - ورود موفقیت‌آمیز!
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box" style="margin-top: 20px;">
+            <div class="title">✅ چرا موفق شد:</div>
+            <div class="content">
+                1️⃣ کاربر پسورد صحیح را وارد کرد: <strong>"${password}"</strong><br>
+                2️⃣ Salt از هش DB استخراج شد: <strong>$2b$12$${salt}</strong><br>
+                3️⃣ پسورد ورودی با همان Salt هش شد (4096 دور Blowfish)<br>
+                4️⃣ هش محاسبه شده با هش DB یکسان است<br>
+                5️⃣ سرور session ایجاد می‌کند و کاربر login می‌شود
+            </div>
+        </div>`);
+    
+    await sleep(1000);
+    
+    // Layer 7: Security Analysis
+    await addLayer(area, 'database', '🛡️', 'لایه 7: تحلیل امنیت bcrypt', 
+        'مقاومت در برابر حملات مختلف');
+    
+    await sleep(500);
+    
+    await addStep(area, 'database', 1, 'سناریو: هکر به دیتابیس دسترسی پیدا کرده',
+        `<div class="attack-visual">
+            <h5>🚨 فرض: Data Breach - هکر هش‌های bcrypt را دزدیده</h5>
+            
+            <div class="code-block">
+<span class="comment">-- هکر این اطلاعات را دارد:</span>
+╔════════╦════════════════════════════════════════════════════════════╗
+║ user      ║ password_hash (bcrypt)                                 ║
+╠════════╬════════════════════════════════════════════════════════════╣
+║ admin     ║ $2b$12$N9qo8uLOickgx2ZMRZoMye...                        ║
+║ user1     ║ $2b$12$5X1/tQWH0Zf4qvKqBpqzbe...                        ║
+║ user2     ║ $2b$12$nXlWh6Rq8Tq9EE.Zf5Gbwe...                        ║
+╚════════╩════════════════════════════════════════════════════════════╝
+
+<span class="comment">// حتی اگر user1 و user2 پسورد یکسان داشته باشند:</span>
+<span class="comment">// هش‌هایشان متفاوت است (Salt متفاوت)!</span>
+            </div>
+        </div>`);
+    
+    await sleep(900);
+    
+    await addStep(area, 'database', 2, 'تلاش 1: حمله Rainbow Table',
+        `<div class="code-block">
+<span class="comment">// هکر سعی می‌کند Rainbow Table استفاده کند:</span>
+rainbow_table = load_table(<span class="string">"10GB_passwords.db"</span>)
+
+target_hash = <span class="string">"$2b$12$${salt}${bcryptHash.substring(bcryptHash.length - 31)}"</span>
+
+<span class="comment">// جستجو در جدول...</span>
+result = rainbow_table.lookup(target_hash)
+
+<span class="comment">// ❌ نتیجه: NOT FOUND</span>
+<span class="comment">// دلیل: Salt منحصر به فرد باعث می‌شود</span>
+<span class="comment">//        همان پسورد → هش‌های متفاوت</span>
+<span class="comment">//        پس Rainbow Table کار نمی‌کند!</span>
+</div>
+
+<div class="result-badge fail">
+    ❌ Rainbow Table Attack ناموفق
+</div>
+
+<div class="info-box" style="background: rgba(74, 222, 128, 0.1); border-color: #4ade80;">
+    <div class="title" style="color: #4ade80;">🛡️ محافظت Salt:</div>
+    <div class="content">
+        حتی اگر هکر Rainbow Table با تریلیون‌ها ردیف داشته باشد، به دلیل Salt منحصر به فرد،
+        هیچ ردیفی با این هش match نمی‌شود. باید برای <strong>هر کاربر</strong> جداگانه حمله کند!
+    </div>
+</div>`);
+    
+    await sleep(1000);
+    
+    await addStep(area, 'database', 3, 'تلاش 2: حمله Dictionary Attack',
+        `<div class="code-block">
+<span class="comment">// هکر باید برای هر پسورد کاندید، bcrypt را اجرا کند:</span>
+wordlist = [<span class="string">"password"</span>, <span class="string">"123456"</span>, <span class="string">"qwerty"</span>, ...]  <span class="comment">// 1M words</span>
+
+attempts = 0
+<span class="keyword">for</span> word <span class="keyword">in</span> wordlist:
+    attempts += 1
+    <span class="comment">// هر تلاش = 125ms</span>
+    candidate_hash = bcrypt.hashpw(word, <span class="string">"$2b$12$${salt}"</span>)
+    
+    <span class="keyword">if</span> candidate_hash == target_hash:
+        print(<span class="string">f"Found: {word}"</span>)
+        <span class="keyword">break</span>
+
+<span class="comment">// محاسبه زمان:</span>
+تست 1 پسورد     = 125 ms
+تست 100 پسورد   = 12.5 ثانیه
+تست 1,000 پسورد = 125 ثانیه (2 دقیقه)
+تست 10,000 پسورد = 20 دقیقه
+تست 100,000 پسورد = 3.5 ساعت
+تست 1,000,000 پسورد = 35 ساعت!
+تست 1,000,000,000 پسورد = 3,968 سال! 💀
+</div>
+
+<div class="info-box" style="background: rgba(255, 167, 38, 0.1); border-color: #ffa726;">
+    <div class="title" style="color: #ffa726;">⏱️ مقایسه با MD5:</div>
+    <div class="content">
+        <strong>MD5:</strong> 1 میلیون پسورد در ~1 ثانیه (GPU: میلیاردها در ثانیه)<br>
+        <strong>bcrypt:</strong> 1 میلیون پسورد در ~35 ساعت (GPU کمک نمی‌کند چون memory-hard است)
+    </div>
+</div>`);
+    
+    await sleep(1000);
+    
+    await addStep(area, 'database', 4, 'تلاش 3: حمله GPU-based',
+        `<div class="code-block">
+<span class="comment">// هکر از GPU/ASIC استفاده می‌کند:</span>
+
+<span class="comment">// MD5 با GPU:</span>
+MD5 speed: ~50 billion hashes/sec 🚀
+1 میلیون پسورد: 0.00002 ثانیه
+
+<span class="comment">// bcrypt با GPU:</span>
+bcrypt speed: ~8,000 hashes/sec 🐢
+1 میلیون پسورد: ~35 ساعت
+
+<span class="comment">// چرا GPU کمک نمی‌کند؟</span>
+1. bcrypt به 4KB RAM نیاز دارد (P-array + S-boxes)
+2. GPU memory bandwidth محدود است
+3. الگوریتم sequential است (نمی‌شود parallel کرد)
+4. Cache thrashing باعث کندی می‌شود
+</div>
+
+<div class="comparison-box" style="margin-top: 20px;">
+    <h4 style="color: #00ff88; text-align: center; margin-bottom: 15px;">مقایسه جامع:</h4>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: rgba(0, 255, 136, 0.2);">
+                <th style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.3); color: #00ff88;">معیار</th>
+                <th style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.3); color: #00ff88;">MD5</th>
+                <th style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.3); color: #00ff88;">bcrypt (cost=12)</th>
+            </tr>
+        </thead>
+        <tbody style="color: #8be9b9;">
+            <tr>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">Rainbow Table</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ff6b6b;">❌ آسیب‌پذیر</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">✅ ایمن (Salt)</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">سرعت CPU (h/s)</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ff6b6b;">~1,000,000</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">~8</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">سرعت GPU (h/s)</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ff6b6b;">~50,000,000,000</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">~8,000</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">زمان کرک 1M پسورد</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ff6b6b;">~1 ثانیه</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">~35 ساعت</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">زمان کرک 1B پسورد</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ff6b6b;">~16 دقیقه</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">~3,968 سال</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">هزینه AWS (1M کرک)</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ff6b6b;">$0.0001</td>
+                <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">$4.50</td>
+            </tr>
+        </tbody>
+    </table>
+</div>`);
+    
+    await sleep(1000);
+    
+    await addStep(area, 'database', 5, 'نتیجه‌گیری نهایی',
+        `<div class="info-box" style="background: rgba(74, 222, 128, 0.2); border: 2px solid #4ade80;">
+            <div class="title" style="color: #4ade80; font-size: 1.3em;">✅ چرا bcrypt امن است:</div>
+            <div class="content" style="font-size: 1.05em; line-height: 2;">
+                <strong>1. Salt منحصر به فرد:</strong> هر کاربر Salt جداگانه دارد → Rainbow Table کار نمی‌کند<br>
+                <strong>2. Key Stretching:</strong> 4096 دور Blowfish → خیلی کند (125ms per hash)<br>
+                <strong>3. Memory-Hard:</strong> نیاز به 4KB RAM → GPU/ASIC مزیت کمی دارند<br>
+                <strong>4. Adaptive:</strong> Cost Factor قابل افزایش → با سخت‌افزار جدید همگام می‌شود<br>
+                <strong>5. Battle-Tested:</strong> از 1999 استفاده می‌شود → ثابت کرده امن است<br><br>
+                
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 8px; margin-top: 15px;">
+                    <strong style="color: #ffa726;">💡 توصیه‌های امنیتی:</strong><br>
+                    • همیشه از bcrypt (یا argon2) استفاده کنید<br>
+                    • Cost Factor را بین 10-14 نگه دارید (زمان login: 100-500ms)<br>
+                    • هرگز MD5/SHA1/SHA256 برای پسورد استفاده نکنید<br>
+                    • همیشه Salt تصادفی و منحصر به فرد استفاده کنید<br>
+                    • از rate limiting برای محافظت در برابر brute force استفاده کنید
+                </div>
+            </div>
+        </div>`);
+}
+
+async function simulateRainbowAttack(username, password) {
+    const area = document.getElementById('simulationArea');
+    
+    await addLayer(area, 'database', '💀', 'سناریوی حمله: هکر هش‌ها را دزدیده', 
+        'شبیه‌سازی حمله Rainbow Table');
+    
+    await sleep(500);
+    
+    const md5Hash = await md5(password);
+    
+    await addStep(area, 'database', 1, 'هکر به دیتابیس دسترسی پیدا کرده',
+        `<div class="attack-visual">
+            <h5>🚨 Data Breach!</h5>
+            <div class="code-block">
+<span class="comment">-- هکر این اطلاعات را سرقت کرده:</span>
+╔════════╦═══════════════════════════════════════╗
+║ username  ║ password_hash (MD5)               ║
+╠════════╬═══════════════════════════════════════╣
+║ admin     ║ ${md5Hash}  ║
+║ user1     ║ 5f4dcc3b5aa765d61d8327deb882cf99  ║
+║ user2     ║ e10adc3949ba59abbe56e057f20f883e  ║
+╚════════╩═══════════════════════════════════════╝
+
+<span class="comment">// هیچ Salt ندارد → آسیب‌پذیر!</span>
+            </div>
+        </div>`);
+    
+    await sleep(900);
+    
+    await addStep(area, 'database', 2, 'بارگذاری Rainbow Table',
+        `<div class="code-block">
+<span class="comment">// هکر Rainbow Table عظیمی دارد (GB‌ها داده)</span>
+<span class="keyword">class</span> <span class="function">RainbowTable</span>:
+    <span class="keyword">def</span> <span class="function">__init__</span>(self):
+        self.table = {}
+        <span class="comment"># بارگذاری از فایل...</span>
+        self.<span class="function">load_precomputed_hashes</span>()
+    
+    <span class="keyword">def</span> <span class="function">crack</span>(self, hash_value):
+        <span class="keyword">return</span> self.table.get(hash_value)
+
+rainbow = RainbowTable()
+<span class="comment"># ✅ Rainbow Table بارگذاری شد: 10M entries</span>
+</div>
+
+<div class="info-box">
+    <div class="title">📊 محتوای Rainbow Table:</div>
+    <div class="content">
+        <div style="font-family: 'Courier New', monospace; font-size: 0.9em; line-height: 1.8;">
+        "5f4dcc3b5aa765d61d8327deb882cf99" → "password"<br>
+        "e10adc3949ba59abbe56e057f20f883e" → "123456"<br>
+        "25d55ad283aa400af464c76d713c07ad" → "12345678"<br>
+        "${md5Hash}" → "???"<br>
+        ... 10,000,000+ entries
+        </div>
+    </div>
+</div>`);
+    
+    await sleep(1000);
+    
+    await addStep(area, 'database', 3, 'جستجوی سریع در Rainbow Table',
+        `<div class="code-block">
+target_hash = <span class="string">"${md5Hash}"</span>
+
+<span class="comment"># جستجو در جدول (O(1) lookup - فوری!)</span>
+password_found = rainbow.crack(target_hash)
+
+<span class="comment"># ⚡ نتیجه در کمتر از 0.001 ثانیه:</span>
+password_found = <span class="string">"${password}"</span>
+</div>
+
+<div class="result-badge fail" style="margin-top: 20px;">
+    💀 کرک موفق: پسورد = "${password}"
+</div>
+
+<div class="timeline" style="margin-top: 20px;">
+    <div class="timeline-item">
+        <div class="timeline-time">0.000s</div>
+        <div class="timeline-content">شروع جستجو</div>
+    </div>
+    <div class="timeline-item">
+        <div class="timeline-time">0.001s</div>
+        <div class="timeline-content">✅ پسورد پیدا شد!</div>
+    </div>
+</div>`);
+    
+    await sleep(900);
+    
+    await addStep(area, 'database', 4, 'مقایسه: MD5 vs bcrypt در برابر حملات',
+        `<div class="comparison-box">
+            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                <thead>
+                    <tr style="background: rgba(0, 255, 136, 0.2);">
+                        <th style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.3); color: #00ff88;">روش</th>
+                        <th style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.3); color: #00ff88;">MD5</th>
+                        <th style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.3); color: #00ff88;">bcrypt</th>
+                    </tr>
+                </thead>
+                <tbody style="color: #8be9b9;">
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">Rainbow Table</td>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ff6b6b;">❌ آسیب‌پذیر</td>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">✅ ایمن (Salt)</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">Dictionary (1M)</td>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ff6b6b;">❌ ~1 ثانیه</td>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">✅ ~41 ساعت</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">Brute Force</td>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ffa726;">⚠️ قابل اجرا</td>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">✅ غیر عملی</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1);">GPU Acceleration</td>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #ff6b6b;">❌ میلیاردها h/s</td>
+                        <td style="padding: 12px; border: 1px solid rgba(0, 255, 136, 0.1); color: #4ade80;">✅ همچنان کند</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="info-box" style="background: rgba(255, 167, 38, 0.1); border-color: #ffa726; margin-top: 25px;">
+            <div class="title" style="color: #ffa726;">🎯 نتیجه‌گیری:</div>
+            <div class="content">
+                <strong style="color: #ff6b6b;">MD5:</strong> برای ذخیره پسورد استفاده نکنید! حتی با HTTPS هم نا امن است.<br><br>
+                <strong style="color: #4ade80;">bcrypt:</strong> استاندارد امروزی برای ذخیره پسورد. Salt + Cost Factor + Key Stretching = امنیت بالا
+            </div>
+        </div>`);
+}
+
+async function addLayer(area, className, icon, title, description) {
+    const layer = document.createElement('div');
+    layer.className = `system-layer ${className}`;
+    layer.innerHTML = `
+        <div class="layer-header">
+            <div class="layer-icon">${icon}</div>
+            <div class="layer-info">
+                <h4 style="color: #00ff88;">${title}</h4>
+                <div class="layer-desc" style="color: #8be9b9;">${description}</div>
+            </div>
+        </div>
+        <div class="layer-content" id="layer-${className}-content"></div>
+    `;
+    area.appendChild(layer);
+    
+    await sleep(100);
+    layer.classList.add('active');
+}
+
+async function addStep(area, layerClass, stepNum, title, content) {
+    const layerContent = document.getElementById(`layer-${layerClass}-content`);
+    if (!layerContent) return;
+    
+    const step = document.createElement('div');
+    step.className = 'step-item';
+    step.innerHTML = `
+        <div>
+            <span class="step-number">مرحله ${stepNum}</span>
+            <span class="step-title">${title}</span>
+        </div>
+        <div class="step-detail">${content}</div>
+    `;
+    layerContent.appendChild(step);
+    
+    const simArea = document.getElementById('simulationArea');
+    simArea.scrollTop = simArea.scrollHeight;
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function md5(string) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(string);
+    try {
+        const hashBuffer = await crypto.subtle.digest('MD5', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+}
+
+function generateRandomSalt() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./';
+    let salt = '';
+    for (let i = 0; i < 22; i++) {
+        salt += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return salt;
+}
+
+function generateRandomHash() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./';
+    let hash = '';
+    for (let i = 0; i < 31; i++) {
+        hash += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return hash;
+}
+</script>
+{% endblock %}

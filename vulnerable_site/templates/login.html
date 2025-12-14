@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}ورود به سیستم{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-box {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 40px 45px;
+        background: rgba(15, 23, 42, 0.95);
+        border-radius: 12px;
+        box-shadow: 
+            0 0 30px rgba(220, 53, 69, 0.3),
+            0 4px 20px rgba(0, 0, 0, 0.5),
+            inset 0 0 60px rgba(220, 53, 69, 0.05);
+        border-top: 3px solid #dc3545;
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        backdrop-filter: blur(10px);
+    }
+    
+    .login-box h2 {
+        text-align: center;
+        color: #ff6b6b;
+        margin-bottom: 35px;
+        font-size: 1.9em;
+        font-weight: 700;
+        text-shadow: 0 0 10px rgba(220, 53, 69, 0.6);
+        font-family: 'Courier New', monospace;
+    }
+    
+    .form-group {
+        margin-bottom: 22px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #8be9b9;
+        font-weight: 600;
+        font-size: 0.95em;
+        text-shadow: 0 0 5px rgba(0, 255, 136, 0.3);
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 13px 16px;
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-radius: 8px;
+        font-size: 1em;
+        transition: all 0.3s ease;
+        background: rgba(0, 0, 0, 0.3);
+        color: #00ff88;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #00ff88;
+        box-shadow: 
+            0 0 0 3px rgba(0, 255, 136, 0.1),
+            0 0 15px rgba(0, 255, 136, 0.3);
+        background: rgba(0, 0, 0, 0.5);
+    }
+    
+    .form-group input::placeholder {
+        color: rgba(139, 233, 185, 0.5);
+    }
+    
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.8) 0%, rgba(185, 28, 28, 0.8) 100%);
+        color: white;
+        border: 1px solid rgba(220, 53, 69, 0.5);
+        border-radius: 8px;
+        font-size: 1.05em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+        text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-login::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-login:hover::before {
+        left: 100%;
+    }
+    
+    .btn-login:hover {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 1) 0%, rgba(185, 28, 28, 1) 100%);
+        transform: translateY(-2px);
+        box-shadow: 
+            0 6px 20px rgba(220, 53, 69, 0.5),
+            0 0 30px rgba(220, 53, 69, 0.3);
+    }
+    
+    .btn-login:active {
+        transform: translateY(0);
+    }
+    
+    .vulnerable-info {
+        margin-top: 30px;
+        padding: 22px 25px;
+        background: rgba(255, 193, 7, 0.15);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+        border-right: 4px solid #ffc107;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 20px rgba(255, 193, 7, 0.2);
+    }
+    
+    .vulnerable-info h4 {
+        color: #ffc107;
+        margin-bottom: 12px;
+        font-weight: 700;
+        text-shadow: 0 0 5px rgba(255, 193, 7, 0.5);
+    }
+    
+    .vulnerable-info ul {
+        margin-right: 20px;
+        line-height: 1.9;
+        color: #ffeb3b;
+    }
+    
+    .demo-accounts {
+        margin-top: 25px;
+        padding: 18px 22px;
+        background: rgba(33, 150, 243, 0.15);
+        border-radius: 8px;
+        border: 1px solid rgba(33, 150, 243, 0.3);
+        border-right: 4px solid #2196f3;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 20px rgba(33, 150, 243, 0.2);
+    }
+    
+    .demo-accounts h4 {
+        color: #4fc3f7;
+        margin-bottom: 10px;
+        font-weight: 700;
+        text-shadow: 0 0 5px rgba(33, 150, 243, 0.5);
+    }
+    
+    .demo-accounts code {
+        background: rgba(33, 150, 243, 0.3);
+        color: #4fc3f7;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        border: 1px solid rgba(33, 150, 243, 0.5);
+    }
+    
+    .demo-accounts p {
+        color: #8be9b9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <h2>🔐 ورود به سیستم</h2>
+    
+    <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="username">👤 نام کاربری:</label>
+            <input type="text" id="username" name="username" required autofocus placeholder="نام کاربری خود را وارد کنید">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">🔑 رمز عبور:</label>
+            <input type="password" id="password" name="password" required placeholder="رمز عبور خود را وارد کنید">
+        </div>
+        
+        <button type="submit" class="btn-login">ورود</button>
+    </form>
+    
+    <div class="demo-accounts">
+        <h4>🧪 حساب‌های آزمایشی:</h4>
+        <p style="line-height: 1.8; color: #0c5460;">
+            برای تست می‌توانید از این حساب‌ها استفاده کنید:
+            <br>• کاربر: <code>admin</code> / پسورد: <code>admin123</code>
+            <br>• کاربر: <code>test</code> / پسورد: <code>password</code>
+        </p>
+    </div>
+</div>
+
+<div class="vulnerable-info">
+    <h4>⚠️ آسیب‌پذیری‌های این صفحه:</h4>
+    <ul>
+        <li>استفاده از هش <strong>MD5</strong> برای ذخیره رمز عبور (بسیار ضعیف!)</li>
+        <li>عدم استفاده از Salt در هش‌ها</li>
+        <li>قابل حمله با Dictionary Attack</li>
+        <li>قابل حمله با Rainbow Table</li>
+        <li>امکان Brute Force به دلیل عدم محدودیت تلاش</li>
+    </ul>
+    <p style="margin-top: 15px; font-weight: bold; color: #721c24;">
+        ⛔ هرگز در سیستم‌های واقعی از MD5 استفاده نکنید!
+        <br>
+        ✅ استفاده کنید: bcrypt, Argon2, PBKDF2
+    </p>
+</div>
+{% endblock %}

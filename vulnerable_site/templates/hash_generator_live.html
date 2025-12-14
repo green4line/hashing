@@ -1,0 +1,702 @@
+{% extends 'base.html' %}
+
+{% block title %}تولید هش {% endblock %}
+
+{% block extra_css %}
+<style>
+    .hash-generator-box {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        text-align: center;
+        padding: 40px 30px;
+        background: rgba(15, 23, 42, 0.95);
+        color: #00ff88;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-top: 3px solid #00ff88;
+    }
+    
+    .page-header h1 {
+        font-size: 2.5em;
+        margin-bottom: 15px;
+        font-weight: 800;
+        text-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+        font-family: 'Courier New', monospace;
+    }
+    
+    .generator-section {
+        background: rgba(15, 23, 42, 0.95);
+        padding: 35px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .input-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .input-box {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .input-box label {
+        display: block;
+        color: #8be9b9;
+        font-weight: 600;
+        font-size: 1.1em;
+        margin-bottom: 12px;
+    }
+    
+    .input-box input[type="text"] {
+        width: 100%;
+        padding: 15px 20px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-radius: 8px;
+        color: #00ff88;
+        font-size: 1.1em;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .input-box input:focus {
+        outline: none;
+        border-color: #00ff88;
+        box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+    }
+    
+    .algorithm-selector {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+    
+    .algo-button {
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        font-weight: 700;
+    }
+    
+    .algo-button.md5 {
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .algo-button.sha1 {
+        border-color: #ffa726;
+        color: #ffa726;
+    }
+    
+    .algo-button.sha256 {
+        border-color: #4fc3f7;
+        color: #4fc3f7;
+    }
+    
+    .algo-button.bcrypt {
+        border-color: #4ade80;
+        color: #4ade80;
+    }
+    
+    .algo-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0 30px currentColor;
+    }
+    
+    .algo-button.active {
+        background: rgba(0, 255, 136, 0.2);
+        border-width: 3px;
+    }
+    
+    .process-display {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 30px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+        margin-top: 30px;
+        min-height: 400px;
+        display: none;
+    }
+    
+    .process-display.active {
+        display: block;
+    }
+    
+    .process-step {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border-left: 4px solid #4fc3f7;
+        opacity: 0;
+        transform: translateX(-20px);
+        animation: slideIn 0.5s forwards;
+    }
+    
+    @keyframes slideIn {
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .step-title {
+        color: #4fc3f7;
+        font-weight: bold;
+        font-size: 1.1em;
+        margin-bottom: 10px;
+    }
+    
+    .step-content {
+        color: #8be9b9;
+        font-family: 'Courier New', monospace;
+        font-size: 0.95em;
+        line-height: 1.8;
+    }
+    
+    .binary-display {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 15px;
+        border-radius: 6px;
+        border: 1px solid rgba(79, 195, 247, 0.3);
+        font-family: 'Courier New', monospace;
+        color: #4fc3f7;
+        font-size: 0.85em;
+        word-break: break-all;
+        margin-top: 10px;
+        max-height: 150px;
+        overflow-y: auto;
+    }
+    
+    .hash-result-final {
+        background: rgba(0, 255, 136, 0.2);
+        padding: 25px;
+        border-radius: 10px;
+        border: 2px solid #00ff88;
+        margin-top: 20px;
+        text-align: center;
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+    }
+    
+    .hash-result-final .label {
+        color: #00ff88;
+        font-weight: bold;
+        font-size: 1.3em;
+        margin-bottom: 15px;
+    }
+    
+    .hash-result-final .value {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 20px;
+        border-radius: 8px;
+        font-family: 'Courier New', monospace;
+        color: #00ff88;
+        font-size: 1.2em;
+        font-weight: bold;
+        word-break: break-all;
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+    }
+    
+    .stat-box {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .stat-label {
+        color: #8be9b9;
+        font-size: 0.9em;
+        margin-bottom: 8px;
+    }
+    
+    .stat-value {
+        color: #00ff88;
+        font-size: 1.5em;
+        font-weight: bold;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .generate-btn {
+        width: 100%;
+        padding: 18px;
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.3) 0%, rgba(0, 204, 102, 0.3) 100%);
+        border: 2px solid #00ff88;
+        border-radius: 10px;
+        color: #00ff88;
+        font-size: 1.3em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        margin-top: 20px;
+    }
+    
+    .generate-btn:hover {
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.5) 0%, rgba(0, 204, 102, 0.5) 100%);
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+        transform: translateY(-2px);
+    }
+    
+    .generate-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 6px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 3px;
+        margin-top: 10px;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #00ff88, #4fc3f7);
+        width: 0%;
+        transition: width 0.3s ease;
+        box-shadow: 0 0 10px #00ff88;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hash-generator-box">
+    <div class="page-header">
+        <h1>⚙️ تولید هش زنده با نمایش فرآیند</h1>
+        <p style="color: #8be9b9; font-size: 1.1em;">
+            ببینید دقیقاً چه اتفاقی در کامپیوتر می‌افتد!
+        </p>
+    </div>
+
+    <div class="generator-section">
+        <div class="input-section">
+            <div class="input-box">
+                <label>🔑 پسورد مورد نظر:</label>
+                <input type="text" id="passwordInput" placeholder="مثال: admin123" value="admin123">
+            </div>
+            
+            <div class="input-box">
+                <label>🎯 انتخاب الگوریتم:</label>
+                <div class="algorithm-selector">
+                    <div class="algo-button md5 active" onclick="selectAlgorithm('md5')" data-algo="md5">
+                        <div style="font-size: 1.5em;">🔴</div>
+                        <div>MD5</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">128 bit</div>
+                    </div>
+                    <div class="algo-button sha1" onclick="selectAlgorithm('sha1')" data-algo="sha1">
+                        <div style="font-size: 1.5em;">🟠</div>
+                        <div>SHA-1</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">160 bit</div>
+                    </div>
+                    <div class="algo-button sha256" onclick="selectAlgorithm('sha256')" data-algo="sha256">
+                        <div style="font-size: 1.5em;">🔵</div>
+                        <div>SHA-256</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">256 bit</div>
+                    </div>
+                    <div class="algo-button bcrypt" onclick="selectAlgorithm('bcrypt')" data-algo="bcrypt">
+                        <div style="font-size: 1.5em;">🟢</div>
+                        <div>bcrypt</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">امن + Salt</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="generate-btn" onclick="startGeneration()">
+            🚀 شروع تولید هش و نمایش فرآیند
+        </button>
+        
+        <div class="progress-bar" id="progressBar" style="display: none;">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="process-display" id="processDisplay">
+            <div id="stepsContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedAlgo = 'md5';
+
+function selectAlgorithm(algo) {
+    selectedAlgo = algo;
+    document.querySelectorAll('.algo-button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`.algo-button[data-algo="${algo}"]`).classList.add('active');
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function updateProgress(percent) {
+    document.getElementById('progressFill').style.width = percent + '%';
+}
+
+async function startGeneration() {
+    const password = document.getElementById('passwordInput').value;
+    if (!password) {
+        alert('لطفاً یک پسورد وارد کنید!');
+        return;
+    }
+    
+    const display = document.getElementById('processDisplay');
+    const container = document.getElementById('stepsContainer');
+    const progressBar = document.getElementById('progressBar');
+    
+    display.classList.add('active');
+    progressBar.style.display = 'block';
+    container.innerHTML = '';
+    updateProgress(0);
+    
+    // دکمه رو غیرفعال کن
+    document.querySelector('.generate-btn').disabled = true;
+    document.querySelector('.generate-btn').textContent = '⏳ در حال پردازش...';
+    
+    if (selectedAlgo === 'md5') {
+        await generateMD5Process(password);
+    } else if (selectedAlgo === 'sha1') {
+        await generateSHA1Process(password);
+    } else if (selectedAlgo === 'sha256') {
+        await generateSHA256Process(password);
+    } else if (selectedAlgo === 'bcrypt') {
+        await generateBcryptProcess(password);
+    }
+    
+    // دکمه رو فعال کن
+    document.querySelector('.generate-btn').disabled = false;
+    document.querySelector('.generate-btn').textContent = '🚀 شروع تولید هش و نمایش فرآیند';
+}
+
+async function addStep(title, content, delay = 500) {
+    const container = document.getElementById('stepsContainer');
+    const step = document.createElement('div');
+    step.className = 'process-step';
+    step.innerHTML = `
+        <div class="step-title">${title}</div>
+        <div class="step-content">${content}</div>
+    `;
+    container.appendChild(step);
+    await sleep(delay);
+    container.scrollTop = container.scrollHeight;
+}
+
+async function generateMD5Process(password) {
+    updateProgress(10);
+    await addStep(
+        '🔹 مرحله 1: دریافت ورودی',
+        `پسورد ورودی: "<strong>${password}</strong>"<br>طول: ${password.length} کاراکتر`
+    );
+    
+    updateProgress(20);
+    // تبدیل به بایت
+    const encoder = new TextEncoder();
+    const bytes = encoder.encode(password);
+    const byteArray = Array.from(bytes);
+    
+    await addStep(
+        '🔹 مرحله 2: تبدیل به بایت (Byte Encoding)',
+        `هر کاراکتر به کد ASCII/UTF-8 تبدیل می‌شود:<br>
+        <div class="binary-display">
+        ${byteArray.map((b, i) => `'${password[i]}' → ${b} (0x${b.toString(16).toUpperCase().padStart(2, '0')})`).join('<br>')}
+        </div>`
+    );
+    
+    updateProgress(40);
+    await addStep(
+        '🔹 مرحله 3: Padding (اضافه کردن بیت‌ها)',
+        `MD5 نیاز به بلوک‌های 512 بیتی دارد:<br>
+        • طول اصلی: ${bytes.length * 8} بیت<br>
+        • اضافه می‌شود: بیت 1 و سپس بیت‌های 0<br>
+        • طول نهایی: ${Math.ceil((bytes.length + 9) / 64) * 512} بیت (مضربی از 512)`,
+        700
+    );
+    
+    updateProgress(60);
+    await addStep(
+        '🔹 مرحله 4: تقسیم به بلوک‌ها و پردازش',
+        `داده به بلوک‌های 512 بیتی تقسیم می‌شود:<br>
+        • تعداد بلوک‌ها: ${Math.ceil((bytes.length + 9) / 64)}<br>
+        • هر بلوک با 4 متغیر state (A, B, C, D) پردازش می‌شود<br>
+        • 64 دور محاسبات پیچیده با توابع F, G, H, I`,
+        800
+    );
+    
+    updateProgress(80);
+    await addStep(
+        '🔹 مرحله 5: اعمال توابع MD5',
+        `در هر دور:<br>
+        <div class="binary-display">
+        • دور 1-16: F(B,C,D) = (B AND C) OR (NOT B AND D)<br>
+        • دور 17-32: G(B,C,D) = (B AND D) OR (C AND NOT D)<br>
+        • دور 33-48: H(B,C,D) = B XOR C XOR D<br>
+        • دور 49-64: I(B,C,D) = C XOR (B OR NOT D)
+        </div>
+        + عملیات Rotate و جمع modular`,
+        900
+    );
+    
+    updateProgress(90);
+    // محاسبه واقعی MD5
+    const hash = await crypto.subtle.digest('MD5', bytes)
+        .then(buffer => Array.from(new Uint8Array(buffer)))
+        .then(bytes => bytes.map(b => b.toString(16).padStart(2, '0')).join(''))
+        .catch(async () => {
+            // Fallback for browsers without MD5
+            return await fallbackMD5(password);
+        });
+    
+    await addStep(
+        '🔹 مرحله 6: ترکیب نهایی',
+        `4 متغیر state (هر کدام 32 بیت) به هم متصل می‌شوند:<br>
+        • A + B + C + D = 128 بیت<br>
+        • تبدیل به Hexadecimal: 32 کاراکتر`,
+        800
+    );
+    
+    updateProgress(100);
+    await addStep(
+        '✅ مرحله نهایی: هش تولید شد!',
+        `<div class="hash-result-final">
+            <div class="label">🔴 MD5 Hash:</div>
+            <div class="value">${hash}</div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">طول خروجی</div>
+                    <div class="stat-value">128 bit</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">فرمت Hex</div>
+                    <div class="stat-value">32 char</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">دورهای محاسبه</div>
+                    <div class="stat-value">64</div>
+                </div>
+            </div>
+        </div>`,
+        500
+    );
+}
+
+async function generateSHA1Process(password) {
+    updateProgress(10);
+    await addStep('🔹 مرحله 1: دریافت ورودی', `پسورد: "<strong>${password}</strong>"`);
+    
+    const encoder = new TextEncoder();
+    const bytes = encoder.encode(password);
+    
+    updateProgress(30);
+    await addStep('🔹 مرحله 2: Padding', 'اضافه کردن بیت‌ها تا 512 بیت', 600);
+    
+    updateProgress(50);
+    await addStep('🔹 مرحله 3: تقسیم به بلوک‌ها', '512 بیت در هر بلوک', 700);
+    
+    updateProgress(70);
+    await addStep('🔹 مرحله 4: پردازش با 5 متغیر state', '80 دور محاسبات', 800);
+    
+    updateProgress(90);
+    const hash = await crypto.subtle.digest('SHA-1', bytes)
+        .then(buffer => Array.from(new Uint8Array(buffer)))
+        .then(bytes => bytes.map(b => b.toString(16).padStart(2, '0')).join(''));
+    
+    updateProgress(100);
+    await addStep('✅ نتیجه', `<div class="hash-result-final"><div class="label">🟠 SHA-1 Hash:</div><div class="value">${hash}</div></div>`, 500);
+}
+
+async function generateSHA256Process(password) {
+    updateProgress(10);
+    await addStep('🔹 مرحله 1: دریافت ورودی', `پسورد: "<strong>${password}</strong>"`);
+    
+    const encoder = new TextEncoder();
+    const bytes = encoder.encode(password);
+    const byteArray = Array.from(bytes);
+    
+    updateProgress(20);
+    await addStep(
+        '🔹 مرحله 2: تبدیل به بایت',
+        `<div class="binary-display">${byteArray.map((b, i) => `'${password[i]}' → ${b} (0x${b.toString(16).toUpperCase().padStart(2, '0')})`).join('<br>')}</div>`
+    );
+    
+    updateProgress(40);
+    await addStep('🔹 مرحله 3: Padding', 'تکمیل تا 512 بیت', 700);
+    
+    updateProgress(60);
+    await addStep('🔹 مرحله 4: تولید Message Schedule', '64 کلمه 32 بیتی از داده اصلی', 800);
+    
+    updateProgress(80);
+    await addStep('🔹 مرحله 5: Compression (فشرده‌سازی)', '64 دور با 8 متغیر state (a-h)', 900);
+    
+    updateProgress(90);
+    const hash = await crypto.subtle.digest('SHA-256', bytes)
+        .then(buffer => Array.from(new Uint8Array(buffer)))
+        .then(bytes => bytes.map(b => b.toString(16).padStart(2, '0')).join(''));
+    
+    updateProgress(100);
+    await addStep(
+        '✅ نتیجه',
+        `<div class="hash-result-final">
+            <div class="label">🔵 SHA-256 Hash:</div>
+            <div class="value">${hash}</div>
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-label">طول</div><div class="stat-value">256 bit</div></div>
+                <div class="stat-box"><div class="stat-label">Hex</div><div class="stat-value">64 char</div></div>
+                <div class="stat-box"><div class="stat-label">دورها</div><div class="stat-value">64</div></div>
+            </div>
+        </div>`,
+        500
+    );
+}
+
+async function generateBcryptProcess(password) {
+    updateProgress(10);
+    await addStep('🔹 مرحله 1: دریافت ورودی', `پسورد: "<strong>${password}</strong>"`);
+    
+    updateProgress(20);
+    const salt = generateRandomSalt();
+    await addStep(
+        '🔹 مرحله 2: تولید Salt تصادفی',
+        `Salt منحصر به فرد تولید می‌شود:<br>
+        <div class="binary-display">${salt}</div>
+        این Salt داخل هش نهایی ذخیره می‌شود!`,
+        700
+    );
+    
+    updateProgress(30);
+    await addStep(
+        '🔹 مرحله 3: تنظیم Cost Factor',
+        `Cost = 12 (پیش‌فرض)<br>
+        این یعنی: <strong>2^12 = 4096 دور</strong> هش‌سازی<br>
+        هر دور: اجرای کامل الگوریتم Blowfish`,
+        800
+    );
+    
+    updateProgress(40);
+    await addStep(
+        '🔹 مرحله 4: ترکیب پسورد و Salt',
+        `Password + Salt = کلید برای رمزنگاری<br>
+        این ترکیب به Blowfish Cipher داده می‌شود`,
+        700
+    );
+    
+    updateProgress(50);
+    await addStep(
+        '🔹 مرحله 5: شروع 4096 دور Blowfish',
+        `<div class="binary-display">
+        دور 1/4096: رمزنگاری با Blowfish<br>
+        دور 2/4096: رمزنگاری مجدد...<br>
+        ...<br>
+        دور 4096/4096: تکمیل!
+        </div>
+        ⏱️ این فرآیند عمداً کند طراحی شده (حدود 150-300ms)`,
+        2000
+    );
+    
+    updateProgress(70);
+    await addStep(
+        '🔹 مرحله 6: پردازش Blowfish Cipher',
+        `Blowfish از:<br>
+        • 18 زیرکلید P-array (هر کدام 32 بیت)<br>
+        • 4 S-box (هر کدام 256 ورودی 32 بیتی)<br>
+        • 16 دور Feistel Network<br>
+        استفاده می‌کند`,
+        900
+    );
+    
+    updateProgress(90);
+    const mockHash = `$2b$12$${salt}${generateRandomHash()}`;
+    
+    await addStep(
+        '🔹 مرحله 7: ساخت هش نهایی',
+        `فرمت bcrypt:<br>
+        <div class="binary-display">
+        $2b$ → نسخه الگوریتم<br>
+        12$ → Cost Factor<br>
+        ${salt.substring(0, 22)} → Salt (22 کاراکتر)<br>
+        ${mockHash.substring(mockHash.length - 31)} → Hash واقعی (31 کاراکتر)
+        </div>`,
+        800
+    );
+    
+    updateProgress(100);
+    await addStep(
+        '✅ نتیجه نهایی',
+        `<div class="hash-result-final">
+            <div class="label">🟢 bcrypt Hash (امن!):</div>
+            <div class="value" style="font-size: 1em;">${mockHash}</div>
+            <div class="stats-grid">
+                <div class="stat-box"><div class="stat-label">طول</div><div class="stat-value">60 char</div></div>
+                <div class="stat-box"><div class="stat-label">Salt</div><div class="stat-value">✅ دارد</div></div>
+                <div class="stat-box"><div class="stat-label">دورها</div><div class="stat-value">4096</div></div>
+            </div>
+            <div style="margin-top: 20px; padding: 20px; background: rgba(74, 222, 128, 0.2); border-radius: 8px; border: 1px solid #4ade80;">
+                <div style="color: #4ade80; font-weight: bold; margin-bottom: 10px;">🛡️ چرا bcrypt امن است:</div>
+                <div style="color: #8be9b9; font-size: 0.95em; line-height: 1.8;">
+                    ✅ Salt منحصر به فرد → Rainbow Table کار نمی‌کند<br>
+                    ✅ 4096 دور → کرک خیلی کند است (~150ms هر تلاش)<br>
+                    ✅ هر بار هش متفاوت → حتی برای پسورد یکسان<br>
+                    ✅ Cost قابل افزایش → با پیشرفت سخت‌افزار
+                </div>
+            </div>
+        </div>`,
+        500
+    );
+}
+
+function generateRandomSalt() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./';
+    let salt = '';
+    for (let i = 0; i < 22; i++) {
+        salt += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return salt;
+}
+
+function generateRandomHash() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./';
+    let hash = '';
+    for (let i = 0; i < 31; i++) {
+        hash += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return hash;
+}
+
+async function fallbackMD5(str) {
+    // Simple MD5 simulation for browsers without MD5 support
+    const encoder = new TextEncoder();
+    const data = encoder.encode(str);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+</script>
+{% endblock %}

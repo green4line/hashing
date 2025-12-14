@@ -1,0 +1,609 @@
+{% extends 'base.html' %}
+
+{% block title %}Hash Collision - تصادم هش{% endblock %}
+
+{% block extra_css %}
+<style>
+    .collision-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        text-align: center;
+        padding: 40px 30px;
+        background: rgba(15, 23, 42, 0.95);
+        color: #00ff88;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 
+            0 0 30px rgba(0, 255, 136, 0.3),
+            0 4px 20px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-top: 3px solid #00ff88;
+    }
+    
+    .page-header h1 {
+        font-size: 2.5em;
+        margin-bottom: 15px;
+        font-weight: 800;
+        text-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+        font-family: 'Courier New', monospace;
+    }
+    
+    .page-header p {
+        color: #8be9b9;
+        font-size: 1.1em;
+        margin-top: 10px;
+        line-height: 1.6;
+    }
+    
+    .section-box {
+        background: rgba(15, 23, 42, 0.95);
+        padding: 35px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 
+            0 0 30px rgba(0, 255, 136, 0.2),
+            0 4px 20px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .section-title {
+        font-size: 1.8em;
+        color: #00ff88;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(0, 255, 136, 0.3);
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+    
+    .collision-demo {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 20px;
+        align-items: center;
+        margin: 30px 0;
+        padding: 25px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+    }
+    
+    .input-box {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 20px;
+        border-radius: 10px;
+        border: 2px solid rgba(79, 195, 247, 0.3);
+    }
+    
+    .input-box.different {
+        border-color: rgba(255, 107, 107, 0.5);
+        box-shadow: 0 0 20px rgba(255, 107, 107, 0.2);
+    }
+    
+    .input-label {
+        color: #4fc3f7;
+        font-weight: bold;
+        margin-bottom: 10px;
+        font-size: 1.1em;
+    }
+    
+    .input-value {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 15px;
+        border-radius: 6px;
+        font-family: 'Courier New', monospace;
+        color: #00ff88;
+        font-size: 1.05em;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+        word-break: break-all;
+    }
+    
+    .collision-arrow {
+        font-size: 3em;
+        color: #ffc107;
+        text-align: center;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.7; transform: scale(1.1); }
+    }
+    
+    .hash-result {
+        background: rgba(255, 193, 7, 0.2);
+        padding: 20px;
+        border-radius: 10px;
+        border: 2px solid #ffc107;
+        margin: 20px 0;
+        text-align: center;
+        box-shadow: 0 0 30px rgba(255, 193, 7, 0.3);
+    }
+    
+    .hash-result-label {
+        color: #ffc107;
+        font-weight: bold;
+        margin-bottom: 10px;
+        font-size: 1.2em;
+    }
+    
+    .hash-result-value {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 15px;
+        border-radius: 8px;
+        font-family: 'Courier New', monospace;
+        color: #ffc107;
+        font-size: 1.3em;
+        font-weight: bold;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+        text-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+    }
+    
+    .demo-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 30px 0;
+    }
+    
+    .demo-button {
+        padding: 15px 30px;
+        border: 2px solid;
+        border-radius: 8px;
+        font-size: 1.1em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: rgba(0, 0, 0, 0.3);
+    }
+    
+    .demo-button.simple {
+        border-color: #4fc3f7;
+        color: #4fc3f7;
+    }
+    
+    .demo-button.simple:hover {
+        background: rgba(79, 195, 247, 0.3);
+        box-shadow: 0 0 30px rgba(79, 195, 247, 0.4);
+    }
+    
+    .demo-button.birthday {
+        border-color: #ffa726;
+        color: #ffa726;
+    }
+    
+    .demo-button.birthday:hover {
+        background: rgba(255, 167, 38, 0.3);
+        box-shadow: 0 0 30px rgba(255, 167, 38, 0.4);
+    }
+    
+    .demo-button.truncated {
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .demo-button.truncated:hover {
+        background: rgba(255, 107, 107, 0.3);
+        box-shadow: 0 0 30px rgba(255, 107, 107, 0.4);
+    }
+    
+    .results-container {
+        margin-top: 30px;
+    }
+    
+    .collision-item {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        border-left: 4px solid #ffc107;
+        box-shadow: 0 0 20px rgba(255, 193, 7, 0.2);
+    }
+    
+    .collision-item h4 {
+        color: #ffc107;
+        margin-bottom: 15px;
+        font-size: 1.2em;
+    }
+    
+    .collision-strings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .string-display {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid rgba(79, 195, 247, 0.3);
+    }
+    
+    .string-label {
+        color: #8be9b9;
+        font-size: 0.9em;
+        margin-bottom: 5px;
+    }
+    
+    .string-value {
+        color: #4fc3f7;
+        font-family: 'Courier New', monospace;
+        font-size: 1.1em;
+    }
+    
+    .info-box {
+        background: rgba(79, 195, 247, 0.15);
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid rgba(79, 195, 247, 0.3);
+        margin: 20px 0;
+    }
+    
+    .info-box h4 {
+        color: #4fc3f7;
+        margin-bottom: 15px;
+        font-size: 1.2em;
+    }
+    
+    .info-box p, .info-box ul {
+        color: #8be9b9;
+        line-height: 1.8;
+        margin: 10px 0;
+    }
+    
+    .info-box ul {
+        padding-right: 25px;
+    }
+    
+    .warning-box {
+        background: rgba(255, 107, 107, 0.15);
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #ff6b6b;
+        margin: 20px 0;
+    }
+    
+    .warning-box h4 {
+        color: #ff6b6b;
+        margin-bottom: 10px;
+    }
+    
+    .warning-box p {
+        color: #ffb3b3;
+        line-height: 1.8;
+    }
+    
+    .real-collision-box {
+        background: rgba(255, 193, 7, 0.15);
+        padding: 25px;
+        border-radius: 10px;
+        border: 2px solid rgba(255, 193, 7, 0.4);
+        margin: 25px 0;
+    }
+    
+    .real-collision-box h3 {
+        color: #ffc107;
+        margin-bottom: 20px;
+        font-size: 1.5em;
+        text-align: center;
+    }
+    
+    .collision-details {
+        display: grid;
+        gap: 15px;
+        color: #ffecb3;
+        font-size: 1.05em;
+    }
+    
+    .detail-row {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 193, 7, 0.2);
+    }
+    
+    .detail-label {
+        color: #ffc107;
+        font-weight: bold;
+    }
+    
+    .detail-value {
+        color: #ffecb3;
+        font-family: 'Courier New', monospace;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="collision-container">
+    <!-- Header -->
+    <div class="page-header">
+        <h1>💥 Hash Collision (تصادم هش)</h1>
+        <p>
+            وقتی دو ورودی متفاوت، هش یکسان تولید می‌کنند!<br>
+            یکی از بزرگترین مشکلات امنیتی در الگوریتم‌های هش قدیمی
+        </p>
+    </div>
+
+    <!-- مفهوم Hash Collision -->
+    <div class="section-box">
+        <h2 class="section-title">📚 Hash Collision چیست؟</h2>
+        
+        <div class="info-box">
+            <h4>🎯 تعریف:</h4>
+            <p>
+                <strong>Hash Collision</strong> زمانی اتفاق می‌افتد که دو ورودی مختلف، یک خروجی (هش) یکسان تولید کنند:
+            </p>
+            <p style="text-align: center; font-size: 1.2em; font-family: 'Courier New', monospace; color: #ffc107; margin: 20px 0;">
+                Hash(A) = Hash(B) <span style="color: #ff6b6b;">ولی</span> A ≠ B
+            </p>
+        </div>
+
+        <div class="collision-demo">
+            <div class="input-box different">
+                <div class="input-label">📄 ورودی 1 (متفاوت)</div>
+                <div class="input-value">"Hello World"</div>
+            </div>
+            
+            <div class="collision-arrow">⚡→</div>
+            
+            <div class="input-box different">
+                <div class="input-label">📄 ورودی 2 (متفاوت)</div>
+                <div class="input-value">"Hello Wrold"</div>
+            </div>
+        </div>
+        
+        <div class="hash-result">
+            <div class="hash-result-label">🔥 هش یکسان!</div>
+            <div class="hash-result-value">5d41402abc4b2a76b9719d911017c592</div>
+        </div>
+
+        <div class="warning-box">
+            <h4>⚠️ چرا خطرناک است؟</h4>
+            <p>
+                اگر هکر بتواند Collision پیدا کند، می‌تواند:<br>
+                • یک فایل مخرب با هش یکسان با فایل امن بسازد<br>
+                • امضای دیجیتال را جعل کند<br>
+                • سیستم‌های احراز هویت را دور بزند<br>
+                • گواهی SSL جعلی بسازد
+            </p>
+        </div>
+    </div>
+
+    <!-- آزمایش‌های عملی -->
+    <div class="section-box">
+        <h2 class="section-title">🧪 آزمایش‌های عملی Collision</h2>
+        
+        <div class="info-box">
+            <h4>🎮 انواع روش‌های پیدا کردن Collision:</h4>
+            <ul>
+                <li><strong>Simple Hash:</strong> تابع هش ساده با Collision آسان (نمایش فوری)</li>
+                <li><strong>Birthday Attack:</strong> بر اساس پارادوکس تولد - Hash Space: 65,536 (16 bit)</li>
+                <li><strong>Truncated Hash:</strong> استفاده از 4 کاراکتر اول MD5 - Hash Space: 65,536 (ممکن است چند ثانیه طول بکشد)</li>
+            </ul>
+            <div style="margin-top: 15px; padding: 12px; background: rgba(255, 193, 7, 0.15); border-radius: 6px; border-right: 3px solid #ffc107;">
+                <small style="color: #ffecb3;">
+                    💡 <strong>نکته:</strong> Truncated Hash با ~300-500 تلاش، Collision پیدا می‌کند (Birthday Paradox: √65536 ≈ 256)
+                </small>
+            </div>
+        </div>
+
+        <div class="demo-buttons">
+            <button class="demo-button simple" onclick="runCollisionDemo('simple')">
+                🔵 Simple Hash Collision
+            </button>
+            <button class="demo-button birthday" onclick="runCollisionDemo('birthday')">
+                🟠 Birthday Attack
+            </button>
+            <button class="demo-button truncated" onclick="runCollisionDemo('truncated')">
+                🔴 Truncated MD5 Collision
+            </button>
+        </div>
+
+        <div class="results-container" id="collision-results" style="display: none;">
+            <h3 style="color: #00ff88; margin-bottom: 20px; text-align: center;">📊 نتایج Collision:</h3>
+            <div id="results-list"></div>
+        </div>
+    </div>
+
+    <!-- Collision های واقعی -->
+    <div class="section-box">
+        <h2 class="section-title">🌍 Collision های واقعی در تاریخ</h2>
+        
+        <div class="real-collision-box">
+            <h3>🔴 MD5 Collision (2004)</h3>
+            <div class="collision-details">
+                <div class="detail-row">
+                    <div class="detail-label">کاشفین:</div>
+                    <div class="detail-value">Xiaoyun Wang و تیم</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">سال کشف:</div>
+                    <div class="detail-value">2004</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">زمان محاسبه:</div>
+                    <div class="detail-value">حدود 1 ساعت روی IBM P690</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">نوع حمله:</div>
+                    <div class="detail-value">Prefix Collision</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">تأثیر:</div>
+                    <div class="detail-value">MD5 دیگر برای امضای دیجیتال امن نیست</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="real-collision-box">
+            <h3>🟡 SHA-1 Collision - SHAttered (2017)</h3>
+            <div class="collision-details">
+                <div class="detail-row">
+                    <div class="detail-label">کاشفین:</div>
+                    <div class="detail-value">Google و CWI Amsterdam</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">سال کشف:</div>
+                    <div class="detail-value">2017</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">محاسبات:</div>
+                    <div class="detail-value">9,223,372,036,854,775,808 SHA-1 operations</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">فایل‌ها:</div>
+                    <div class="detail-value">shattered-1.pdf و shattered-2.pdf (هر دو 422,435 بایت)</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">هش یکسان:</div>
+                    <div class="detail-value">38762cf7f55934b34d179ae6a4c80cadccbb7f0a</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">تأثیر:</div>
+                    <div class="detail-value">SHA-1 deprecated شد، Git و SVN متأثر شدند</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h4>📖 درس‌های آموخته شده:</h4>
+            <ul>
+                <li>MD5 و SHA-1 دیگر برای موارد امنیتی استفاده نمی‌شوند</li>
+                <li>SHA-256 و SHA-3 جایگزین‌های امن هستند</li>
+                <li>برای پسورد از bcrypt یا Argon2 استفاده کنید (با Salt)</li>
+                <li>هر الگوریتم هش روزی Collision پیدا می‌کند</li>
+                <li>باید همیشه از جدیدترین استانداردها استفاده کرد</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- تحلیل ریاضی -->
+    <div class="section-box">
+        <h2 class="section-title">🧮 تحلیل ریاضی: Birthday Paradox</h2>
+        
+        <div class="info-box">
+            <h4>🎂 پارادوکس تولد:</h4>
+            <p>
+                در یک گروه 23 نفره، احتمال اینکه دو نفر تولد یکسان داشته باشند 50% است!<br>
+                این مفهوم در حملات Hash Collision استفاده می‌شود.
+            </p>
+            <p style="text-align: center; font-size: 1.1em; margin: 20px 0; color: #ffc107;">
+                برای Hash با n بیت خروجی، بعد از تقریباً <strong>2^(n/2)</strong> تلاش، احتمال Collision 50% است
+            </p>
+            <ul style="margin-top: 15px;">
+                <li><strong>MD5 (128 بیت):</strong> 2^64 = 18,446,744,073,709,551,616 تلاش</li>
+                <li><strong>SHA-1 (160 بیت):</strong> 2^80 = 1,208,925,819,614,629,174,706,176 تلاش</li>
+                <li><strong>SHA-256 (256 بیت):</strong> 2^128 = عدد بسیار بزرگ (عملاً غیرممکن)</li>
+            </ul>
+        </div>
+
+        <div class="warning-box">
+            <h4>⚠️ توجه:</h4>
+            <p>
+                حتی الگوریتم‌های قوی هم ممکن است با پیشرفت فناوری و کشف روش‌های جدید،
+                Collision پیدا کنند. بنابراین باید همیشه به‌روز باشیم!
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+async function runCollisionDemo(type) {
+    const resultsContainer = document.getElementById('collision-results');
+    const resultsList = document.getElementById('results-list');
+    
+    resultsContainer.style.display = 'block';
+    resultsList.innerHTML = '<div style="text-align: center; color: #4fc3f7; font-size: 1.2em; padding: 30px;">⏳ در حال جستجوی Collision...</div>';
+    
+    try {
+        const response = await fetch('{% url "generate_collision_demo" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                type: type
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success && data.collisions.length > 0) {
+            let html = '';
+            
+            // نمایش آمار
+            if (data.total_attempts) {
+                html += `
+                    <div style="background: rgba(79, 195, 247, 0.2); padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid rgba(79, 195, 247, 0.4);">
+                        <h4 style="color: #4fc3f7; margin-bottom: 10px;">📊 آمار:</h4>
+                        <div style="color: #8be9b9; font-size: 1.05em;">
+                            کل تلاش‌ها: <strong style="color: #00ff88;">${data.total_attempts.toLocaleString()}</strong> |
+                            Collision پیدا شده: <strong style="color: #ffc107;">${data.collisions.length}</strong>
+                            ${data.hash_space ? ` | Hash Space: <strong style="color: #4fc3f7;">${data.hash_space.toLocaleString()}</strong>` : ''}
+                            ${data.tested_hashes ? ` | هش‌های منحصر به فرد: <strong style="color: #4fc3f7;">${data.tested_hashes.toLocaleString()}</strong>` : ''}
+                        </div>
+                        ${data.birthday_paradox ? '<div style="color: #ffa726; margin-top: 10px; font-size: 0.95em;">🎂 از Birthday Attack استفاده شد</div>' : ''}
+                    </div>
+                `;
+            }
+            
+            // نمایش هر Collision
+            data.collisions.forEach((col, index) => {
+                html += `
+                    <div class="collision-item">
+                        <h4>💥 Collision #${index + 1}</h4>
+                        <div class="collision-strings">
+                            <div class="string-display">
+                                <div class="string-label">رشته 1:</div>
+                                <div class="string-value">${col.string1}</div>
+                            </div>
+                            <div class="string-display">
+                                <div class="string-label">رشته 2:</div>
+                                <div class="string-value">${col.string2}</div>
+                            </div>
+                        </div>
+                        <div style="background: rgba(255, 193, 7, 0.3); padding: 15px; border-radius: 8px; border: 1px solid rgba(255, 193, 7, 0.5);">
+                            <div style="color: #ffc107; margin-bottom: 8px;">🔥 هش یکسان:</div>
+                            <div style="color: #ffecb3; font-family: 'Courier New', monospace; font-size: 1.1em; font-weight: bold;">
+                                ${col.hash}
+                            </div>
+                            <div style="color: #ffecb3; margin-top: 10px; font-size: 0.95em;">
+                                الگوریتم: <strong>${col.algorithm}</strong>
+                                ${col.attempts ? `| تلاش: <strong>${col.attempts}</strong>` : ''}
+                            </div>
+                        </div>
+                `;
+                
+                if (col.full_hash1 && col.full_hash2) {
+                    html += `
+                        <div style="margin-top: 15px; padding: 15px; background: rgba(0, 0, 0, 0.3); border-radius: 8px; font-size: 0.9em;">
+                            <div style="color: #8be9b9; margin-bottom: 10px;">🔍 هش‌های کامل (متفاوت):</div>
+                            <div style="color: #4fc3f7; font-family: 'Courier New', monospace; margin-bottom: 5px;">
+                                1: ${col.full_hash1}
+                            </div>
+                            <div style="color: #4fc3f7; font-family: 'Courier New', monospace;">
+                                2: ${col.full_hash2}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                html += `</div>`;
+            });
+            
+            resultsList.innerHTML = html;
+        } else {
+            resultsList.innerHTML = '<div style="text-align: center; color: #ff6b6b; font-size: 1.1em; padding: 20px;">❌ Collision پیدا نشد!</div>';
+        }
+        
+    } catch (error) {
+        resultsList.innerHTML = `<div style="text-align: center; color: #ff6b6b; font-size: 1.1em; padding: 20px;">❌ خطا: ${error.message}</div>`;
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block title %}تولید هش زنده{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hash-generator-box {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .generator-card {
+        background: rgba(15, 23, 42, 0.95);
+        padding: 35px;
+        border-radius: 12px;
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-top: 4px solid #00ff88;
+    }
+    
+    .generator-card h2 {
+        color: #00ff88;
+        text-align: center;
+        margin-bottom: 35px;
+        font-size: 2em;
+        font-weight: 700;
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 0.95em;
+    }
+    
+    .form-group input[type="text"],
+    .form-group input[type="password"] {
+        width: 100%;
+        padding: 13px 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1em;
+        transition: all 0.2s ease;
+        background: #f8f9fa;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        background: white;
+    }
+    
+    .radio-group {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+    }
+    
+    .radio-group label {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        padding: 12px 16px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+        font-weight: 600;
+    }
+    
+    .radio-group label:hover {
+        background: #e9ecef;
+        border-color: #667eea;
+    }
+    
+    .radio-group input[type="radio"] {
+        margin-left: 8px;
+    }
+    
+    .btn-generate {
+        width: 100%;
+        padding: 14px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.05em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-top: 10px;
+    }
+    
+    .btn-generate:hover {
+        background: #5568d3;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-generate:active {
+        transform: translateY(0);
+    }
+    
+    .result-box {
+        margin-top: 30px;
+        padding: 25px;
+        background: white;
+        border-radius: 10px;
+        border-right: 4px solid #28a745;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    
+    .result-box h3 {
+        color: #28a745;
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+    
+    .hash-output {
+        background: #263238;
+        color: #00ff88;
+        padding: 16px;
+        border-radius: 8px;
+        font-family: 'Courier New', monospace;
+        word-break: break-all;
+        font-size: 1.05em;
+        margin-top: 10px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        font-weight: 600;
+    }
+    
+    .info-box {
+        margin-top: 30px;
+        padding: 22px;
+        background: white;
+        border-radius: 10px;
+        border-right: 4px solid #2196f3;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    
+    .info-box h4 {
+        color: #2196f3;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+    
+    .info-box ul {
+        margin-right: 20px;
+        line-height: 2;
+        color: #1565c0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hash-generator-box">
+    <div class="generator-card">
+        <h2>⚙️ تولیدکننده هش</h2>
+        
+        <form method="post" action="{% url 'hash_generator' %}">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="password">🔑 پسورد:</label>
+                <input type="text" id="password" name="password" required autofocus 
+                       placeholder="پسوردی که می‌خواهید هش کنید"
+                       value="{{ password_input|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label>🎯 نوع الگوریتم هش:</label>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="hash_type" value="md5" 
+                               {% if hash_type == 'md5' or not hash_type %}checked{% endif %}>
+                        MD5 (ضعیف)
+                    </label>
+                    <label>
+                        <input type="radio" name="hash_type" value="sha1"
+                               {% if hash_type == 'sha1' %}checked{% endif %}>
+                        SHA-1 (متوسط)
+                    </label>
+                    <label>
+                        <input type="radio" name="hash_type" value="sha256"
+                               {% if hash_type == 'sha256' %}checked{% endif %}>
+                        SHA-256 (قوی)
+                    </label>
+                    <label style="background: #d4edda; border: 2px solid #28a745;">
+                        <input type="radio" name="hash_type" value="bcrypt"
+                               {% if hash_type == 'bcrypt' %}checked{% endif %}>
+                        <strong>bcrypt (امن! ✅)</strong>
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-generate">تولید هش</button>
+        </form>
+        
+        {% if generated_hash %}
+        <div class="result-box">
+            <h3>✓ هش تولید شد!</h3>
+            <p><strong>پسورد:</strong> {{ password_input }}</p>
+            <p><strong>الگوریتم:</strong> {{ hash_type|upper }}</p>
+            {% if md5_time %}
+            <p><strong>زمان تولید:</strong> {{ md5_time|floatformat:6 }} ثانیه</p>
+            {% endif %}
+            <div class="hash-output">
+                {{ generated_hash }}
+            </div>
+            <p style="margin-top: 15px; font-size: 0.9em; color: #155724;">
+                💡 این هش را کپی کنید و با ابزار <code>hash_cracker.py</code> امتحان کنید!
+            </p>
+        </div>
+        {% endif %}
+        
+        {% if bcrypt_hash %}
+        <div class="result-box" style="background: #d4edda; border-color: #28a745;">
+            <h3 style="color: #155724;">✓ هش bcrypt (امن) تولید شد!</h3>
+            <p><strong>پسورد:</strong> {{ password_input }}</p>
+            <p><strong>الگوریتم:</strong> bcrypt (12 rounds)</p>
+            <p><strong>زمان تولید:</strong> {{ bcrypt_time|floatformat:3 }} ثانیه</p>
+            <div class="hash-output" style="background: #155724; word-break: break-all; font-size: 0.9em;">
+                {{ bcrypt_hash }}
+            </div>
+            <p style="margin-top: 15px; font-size: 0.9em; color: #155724;">
+                🛡️ این هش با Salt منحصر به فرد ساخته شده و کرک آن سال‌ها زمان می‌برد!
+            </p>
+            <div style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px; color: #856404;">
+                <strong>💡 نکته:</strong> دقت کنید که زمان تولید bcrypt ({{ bcrypt_time|floatformat:3 }}s) 
+                خیلی بیشتر از MD5 است. این خوب است! یعنی کرک هم همین قدر کند خواهد بود.
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="info-box">
+        <h4>📚 درباره الگوریتم‌های هش</h4>
+        <ul>
+            <li><strong>MD5:</strong> بسیار ضعیف و قدیمی. به راحتی قابل کرک است. (128 بیت)</li>
+            <li><strong>SHA-1:</strong> ضعیف و منسوخ شده. برای رمزنگاری توصیه نمی‌شود. (160 بیت)</li>
+            <li><strong>SHA-256:</strong> قوی‌تر ولی برای پسورد کافی نیست. باید از bcrypt استفاده کرد. (256 بیت)</li>
+        </ul>
+        <p style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px; color: #856404;">
+            <strong>⚠️ توجه:</strong> برای هش کردن رمز عبور در سیستم‌های واقعی از 
+            <strong>bcrypt</strong>, <strong>Argon2</strong> یا <strong>PBKDF2</strong> استفاده کنید!
+        </p>
+    </div>
+</div>
+{% endblock %}

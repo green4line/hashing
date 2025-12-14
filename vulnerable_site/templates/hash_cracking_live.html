@@ -1,0 +1,1052 @@
+{% extends 'base.html' %}
+
+{% block title %}Reverse Engineering{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cracking-container {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        text-align: center;
+        padding: 50px 30px;
+        background: rgba(15, 23, 42, 0.95);
+        color: #ff4444;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 0 0 40px rgba(255, 68, 68, 0.4);
+        border: 1px solid rgba(255, 68, 68, 0.3);
+        border-top: 3px solid #ff4444;
+    }
+    
+    .page-header h1 {
+        font-size: 2.8em;
+        margin-bottom: 15px;
+        font-weight: 900;
+        text-shadow: 0 0 30px rgba(255, 68, 68, 0.8);
+        font-family: 'Courier New', monospace;
+    }
+    
+    .page-header .subtitle {
+        color: #ff8888;
+        font-size: 1.3em;
+        margin-top: 15px;
+    }
+    
+    .setup-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .setup-box {
+        background: rgba(15, 23, 42, 0.95);
+        padding: 30px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .setup-box h3 {
+        color: #00ff88;
+        font-size: 1.4em;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+    
+    .input-group {
+        margin-bottom: 20px;
+    }
+    
+    .input-group label {
+        display: block;
+        color: #8be9b9;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 1.05em;
+    }
+    
+    .input-group input, .input-group select {
+        width: 100%;
+        padding: 15px 20px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-radius: 8px;
+        color: #00ff88;
+        font-size: 1.1em;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .input-group input:focus, .input-group select:focus {
+        outline: none;
+        border-color: #00ff88;
+        box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+    }
+    
+    .algo-chips {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    
+    .algo-chip {
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: center;
+        font-weight: 700;
+        transition: all 0.3s ease;
+    }
+    
+    .algo-chip.md5 {
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .algo-chip.sha256 {
+        border-color: #4fc3f7;
+        color: #4fc3f7;
+    }
+    
+    .algo-chip.bcrypt {
+        border-color: #4ade80;
+        color: #4ade80;
+    }
+    
+    .algo-chip:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 20px currentColor;
+    }
+    
+    .algo-chip.active {
+        background: rgba(0, 255, 136, 0.2);
+        border-width: 3px;
+    }
+    
+    .attack-methods {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .method-btn {
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid #ffa726;
+        border-radius: 8px;
+        color: #ffa726;
+        cursor: pointer;
+        font-weight: 700;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .method-btn:hover {
+        background: rgba(255, 167, 38, 0.2);
+        box-shadow: 0 0 25px rgba(255, 167, 38, 0.4);
+    }
+    
+    .method-btn.active {
+        border-color: #00ff88;
+        color: #00ff88;
+        background: rgba(0, 255, 136, 0.2);
+    }
+    
+    .start-btn {
+        width: 100%;
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(255, 68, 68, 0.3) 0%, rgba(255, 34, 34, 0.3) 100%);
+        border: 3px solid #ff4444;
+        border-radius: 10px;
+        color: #ff4444;
+        font-size: 1.4em;
+        font-weight: 900;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-shadow: 0 0 10px rgba(255, 68, 68, 0.5);
+        margin-top: 20px;
+    }
+    
+    .start-btn:hover {
+        background: linear-gradient(135deg, rgba(255, 68, 68, 0.5) 0%, rgba(255, 34, 34, 0.5) 100%);
+        box-shadow: 0 0 40px rgba(255, 68, 68, 0.6);
+        transform: translateY(-2px);
+    }
+    
+    .start-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .cracking-display {
+        background: rgba(15, 23, 42, 0.95);
+        padding: 35px;
+        border-radius: 12px;
+        margin-top: 30px;
+        border: 1px solid rgba(255, 68, 68, 0.3);
+        display: none;
+    }
+    
+    .cracking-display.active {
+        display: block;
+    }
+    
+    .target-info {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 25px;
+        border-radius: 10px;
+        border-left: 4px solid #ff4444;
+        margin-bottom: 25px;
+    }
+    
+    .target-info h4 {
+        color: #ff4444;
+        font-size: 1.3em;
+        margin-bottom: 15px;
+    }
+    
+    .target-hash {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 15px 20px;
+        border-radius: 8px;
+        font-family: 'Courier New', monospace;
+        color: #ff8888;
+        font-size: 1.1em;
+        word-break: break-all;
+        border: 1px solid rgba(255, 68, 68, 0.3);
+    }
+    
+    .attack-progress {
+        margin-top: 30px;
+    }
+    
+    .progress-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .progress-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .stat-card {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .stat-label {
+        color: #8be9b9;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+    }
+    
+    .stat-value {
+        color: #00ff88;
+        font-size: 1.8em;
+        font-weight: bold;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .stat-value.danger {
+        color: #ff4444;
+    }
+    
+    .live-log {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 25px;
+        border-radius: 10px;
+        max-height: 400px;
+        overflow-y: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 0.95em;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .log-entry {
+        padding: 10px 15px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.3);
+        border-left: 3px solid;
+        animation: logSlide 0.3s ease;
+    }
+    
+    @keyframes logSlide {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .log-entry.attempt {
+        border-left-color: #4fc3f7;
+        color: #4fc3f7;
+    }
+    
+    .log-entry.fail {
+        border-left-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .log-entry.success {
+        border-left-color: #4ade80;
+        color: #4ade80;
+        background: rgba(74, 222, 128, 0.1);
+        font-weight: bold;
+        font-size: 1.1em;
+        padding: 15px 20px;
+    }
+    
+    .log-entry.info {
+        border-left-color: #ffa726;
+        color: #ffa726;
+    }
+    
+    .step-detail {
+        margin-left: 20px;
+        color: #8be9b9;
+        font-size: 0.9em;
+        margin-top: 5px;
+    }
+    
+    .result-panel {
+        background: rgba(74, 222, 128, 0.2);
+        padding: 30px;
+        border-radius: 12px;
+        border: 3px solid #4ade80;
+        margin-top: 30px;
+        box-shadow: 0 0 40px rgba(74, 222, 128, 0.3);
+        display: none;
+    }
+    
+    .result-panel.active {
+        display: block;
+        animation: resultShow 0.5s ease;
+    }
+    
+    @keyframes resultShow {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+    
+    .result-panel h3 {
+        color: #4ade80;
+        font-size: 2em;
+        margin-bottom: 20px;
+        text-align: center;
+        text-shadow: 0 0 20px rgba(74, 222, 128, 0.5);
+    }
+    
+    .found-password {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 25px;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .found-password .label {
+        color: #8be9b9;
+        font-size: 1.1em;
+        margin-bottom: 10px;
+    }
+    
+    .found-password .value {
+        color: #4ade80;
+        font-size: 2.5em;
+        font-weight: bold;
+        font-family: 'Courier New', monospace;
+        text-shadow: 0 0 15px rgba(74, 222, 128, 0.5);
+    }
+    
+    .crack-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+    
+    .crack-stat-box {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 20px 0;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #ff4444, #ffa726, #4ade80);
+        width: 0%;
+        transition: width 0.3s ease;
+        box-shadow: 0 0 15px rgba(255, 68, 68, 0.5);
+    }
+    
+    .method-explanation {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+        border: 1px solid rgba(255, 167, 38, 0.3);
+    }
+    
+    .method-explanation h4 {
+        color: #ffa726;
+        margin-bottom: 10px;
+    }
+    
+    .method-explanation p {
+        color: #8be9b9;
+        line-height: 1.8;
+    }
+    
+    .comparison-table {
+        margin-top: 25px;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-radius: 8px;
+    }
+    
+    .comparison-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .comparison-table th {
+        background: rgba(0, 255, 136, 0.2);
+        padding: 12px;
+        color: #00ff88;
+        text-align: left;
+        border: 1px solid rgba(0, 255, 136, 0.3);
+    }
+    
+    .comparison-table td {
+        padding: 12px;
+        color: #8be9b9;
+        border: 1px solid rgba(0, 255, 136, 0.1);
+    }
+    
+    .wordlist-preview {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        max-height: 200px;
+        overflow-y: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9em;
+        color: #8be9b9;
+    }
+    
+    .wordlist-preview .word {
+        padding: 5px 10px;
+        border-bottom: 1px solid rgba(0, 255, 136, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cracking-container">
+    <div class="page-header">
+        <h1>🔓 Reverse Engineering: از هش به پسورد</h1>
+        <p class="subtitle">
+            شبیه‌سازی واقعی حمله و کشف پسورد از روی هش
+        </p>
+    </div>
+
+    <div class="setup-section">
+        <!-- بخش تنظیمات هدف -->
+        <div class="setup-box">
+            <h3>🎯 تنظیم هدف (Target Setup)</h3>
+            
+            <div class="input-group">
+                <label>پسورد واقعی (برای تست):</label>
+                <input type="text" id="realPassword" placeholder="مثال: password123" value="admin">
+            </div>
+            
+            <div class="input-group">
+                <label>الگوریتم هش:</label>
+                <div class="algo-chips">
+                    <div class="algo-chip md5 active" onclick="selectAlgo('md5')" data-algo="md5">
+                        <div>🔴 MD5</div>
+                        <div style="font-size: 0.85em; margin-top: 5px;">سریع / آسیب‌پذیر</div>
+                    </div>
+                    <div class="algo-chip sha256" onclick="selectAlgo('sha256')" data-algo="sha256">
+                        <div>🔵 SHA-256</div>
+                        <div style="font-size: 0.85em; margin-top: 5px;">قوی‌تر اما بدون Salt</div>
+                    </div>
+                    <div class="algo-chip bcrypt" onclick="selectAlgo('bcrypt')" data-algo="bcrypt">
+                        <div>🟢 bcrypt</div>
+                        <div style="font-size: 0.85em; margin-top: 5px;">خیلی کند / امن</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="start-btn" style="background: linear-gradient(135deg, rgba(0, 255, 136, 0.3) 0%, rgba(0, 204, 102, 0.3) 100%); border-color: #00ff88; color: #00ff88;" onclick="generateTargetHash()">
+                🔐 تولید هش هدف
+            </button>
+        </div>
+        
+        <!-- بخش انتخاب روش حمله -->
+        <div class="setup-box">
+            <h3>⚔️ انتخاب روش حمله (Attack Method)</h3>
+            
+            <div class="attack-methods">
+                <div class="method-btn active" onclick="selectMethod('dictionary')" data-method="dictionary">
+                    📖 Dictionary<br>
+                    <span style="font-size: 0.8em;">لیست پسوردهای رایج</span>
+                </div>
+                <div class="method-btn" onclick="selectMethod('bruteforce')" data-method="bruteforce">
+                    💪 Brute Force<br>
+                    <span style="font-size: 0.8em;">تمام ترکیبات ممکن</span>
+                </div>
+                <div class="method-btn" onclick="selectMethod('rainbow')" data-method="rainbow">
+                    🌈 Rainbow Table<br>
+                    <span style="font-size: 0.8em;">جدول پیش‌محاسبه</span>
+                </div>
+            </div>
+            
+            <div class="method-explanation" id="methodExplanation">
+                <h4>📖 Dictionary Attack</h4>
+                <p>
+                    از لیست پسوردهای رایج (Wordlist) استفاده می‌کند. هر پسورد را هش کرده و با هش هدف مقایسه می‌کند.
+                    سریع‌ترین روش برای پسوردهای ضعیف.
+                </p>
+            </div>
+            
+            <div class="wordlist-preview" id="wordlistPreview" style="display: none;">
+                <div style="color: #00ff88; font-weight: bold; margin-bottom: 10px;">محتوای Wordlist:</div>
+            </div>
+            
+            <button class="start-btn" onclick="startCracking()" id="startCrackBtn" disabled>
+                🚀 شروع حمله و کرک هش
+            </button>
+        </div>
+    </div>
+
+    <!-- بخش نمایش فرآیند کرک -->
+    <div class="cracking-display" id="crackingDisplay">
+        <div class="target-info">
+            <h4>🎯 اطلاعات هدف:</h4>
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 15px; margin-top: 15px;">
+                <div style="color: #8be9b9;">الگوریتم:</div>
+                <div style="color: #00ff88; font-weight: bold;" id="displayAlgo">MD5</div>
+                
+                <div style="color: #8be9b9;">هش هدف:</div>
+                <div class="target-hash" id="displayHash">-</div>
+                
+                <div style="color: #8be9b9;">روش حمله:</div>
+                <div style="color: #ffa726; font-weight: bold;" id="displayMethod">Dictionary Attack</div>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="crackProgress"></div>
+        </div>
+        
+        <div class="progress-stats">
+            <div class="stat-card">
+                <div class="stat-label">تلاش‌های انجام شده</div>
+                <div class="stat-value" id="attemptCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">سرعت (hash/sec)</div>
+                <div class="stat-value" id="hashRate">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">زمان سپری شده</div>
+                <div class="stat-value" id="elapsedTime">0s</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">وضعیت</div>
+                <div class="stat-value danger" id="statusText">در حال جستجو...</div>
+            </div>
+        </div>
+        
+        <div class="live-log" id="liveLog">
+            <div class="log-entry info">
+                <div>⏳ آماده‌سازی حمله...</div>
+            </div>
+        </div>
+        
+        <div class="result-panel" id="resultPanel">
+            <h3>✅ پسورد پیدا شد!</h3>
+            <div class="found-password">
+                <div class="label">🔑 پسورد اصلی:</div>
+                <div class="value" id="foundPassword">-</div>
+            </div>
+            <div class="crack-stats">
+                <div class="crack-stat-box">
+                    <div class="stat-label">تعداد تلاش</div>
+                    <div class="stat-value" id="finalAttempts">0</div>
+                </div>
+                <div class="crack-stat-box">
+                    <div class="stat-label">زمان کل</div>
+                    <div class="stat-value" id="finalTime">0s</div>
+                </div>
+                <div class="crack-stat-box">
+                    <div class="stat-label">میانگین سرعت</div>
+                    <div class="stat-value" id="finalRate">0 h/s</div>
+                </div>
+            </div>
+            
+            <div class="comparison-table">
+                <table>
+                    <tr>
+                        <th>مرحله</th>
+                        <th>توضیحات</th>
+                    </tr>
+                    <tbody id="processSteps"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedAlgo = 'md5';
+let selectedMethod = 'dictionary';
+let targetHash = '';
+let targetPassword = '';
+let crackingActive = false;
+
+const wordlist = [
+    'password', '123456', '123456789', 'password123', 'admin', 'letmein',
+    'welcome', 'monkey', '1234567890', 'abc123', 'qwerty', 'dragon',
+    'master', '666666', 'football', 'iloveyou', 'superman', 'batman',
+    'trustno1', '000000', 'starwars', 'shadow', 'sunshine', 'ashley',
+    'michael', 'jennifer', 'joshua', 'hunter', 'michelle', 'hello',
+    'charlie', 'freedom', 'whatever', 'thomas', 'computer', 'jessica',
+    'matrix', 'cheese', 'summer', 'internet', 'service', 'canada',
+    'hello123', 'hunter2', 'test123', 'guest', 'demo', 'sample',
+    'user', 'root', 'toor', 'pass', 'default', 'changeme'
+];
+
+const methodDescriptions = {
+    dictionary: {
+        title: '📖 Dictionary Attack',
+        desc: 'از لیست پسوردهای رایج (Wordlist) استفاده می‌کند. هر پسورد را هش کرده و با هش هدف مقایسه می‌کند. سریع‌ترین روش برای پسوردهای ضعیف.'
+    },
+    bruteforce: {
+        title: '💪 Brute Force Attack',
+        desc: 'تمام ترکیبات ممکن از کاراکترها را امتحان می‌کند (a-z, A-Z, 0-9). بسیار کند اما 100% موفق برای پسوردهای کوتاه. برای MD5 سریع‌تر از bcrypt است.'
+    },
+    rainbow: {
+        title: '🌈 Rainbow Table Attack',
+        desc: 'از جدول پیش‌محاسبه شده هش‌ها استفاده می‌کند. نیاز به حافظه زیاد دارد اما بسیار سریع است. فقط روی هش‌های بدون Salt (MD5, SHA-256) کار می‌کند.'
+    }
+};
+
+function selectAlgo(algo) {
+    selectedAlgo = algo;
+    document.querySelectorAll('.algo-chip').forEach(chip => {
+        chip.classList.remove('active');
+    });
+    document.querySelector(`.algo-chip[data-algo="${algo}"]`).classList.add('active');
+    
+    // Reset
+    targetHash = '';
+    document.getElementById('startCrackBtn').disabled = true;
+}
+
+function selectMethod(method) {
+    selectedMethod = method;
+    document.querySelectorAll('.method-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`.method-btn[data-method="${method}"]`).classList.add('active');
+    
+    // Update explanation
+    const explanation = methodDescriptions[method];
+    document.getElementById('methodExplanation').innerHTML = `
+        <h4>${explanation.title}</h4>
+        <p>${explanation.desc}</p>
+    `;
+    
+    // Show wordlist preview for dictionary
+    const preview = document.getElementById('wordlistPreview');
+    if (method === 'dictionary') {
+        preview.style.display = 'block';
+        preview.innerHTML = `
+            <div style="color: #00ff88; font-weight: bold; margin-bottom: 10px;">
+                محتوای Wordlist (${wordlist.length} پسورد):
+            </div>
+            ${wordlist.slice(0, 15).map(word => `<div class="word">• ${word}</div>`).join('')}
+            <div class="word" style="color: #ffa726;">... و ${wordlist.length - 15} پسورد دیگر</div>
+        `;
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+async function generateTargetHash() {
+    const password = document.getElementById('realPassword').value;
+    if (!password) {
+        alert('لطفاً یک پسورد وارد کنید!');
+        return;
+    }
+    
+    targetPassword = password;
+    
+    // Generate hash
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    
+    if (selectedAlgo === 'md5') {
+        targetHash = await md5(password);
+    } else if (selectedAlgo === 'sha256') {
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        targetHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    } else if (selectedAlgo === 'bcrypt') {
+        // Simulate bcrypt (در واقعیت از سرور دریافت می‌شود)
+        targetHash = '$2b$12$' + generateRandomSalt() + generateRandomHash();
+    }
+    
+    document.getElementById('startCrackBtn').disabled = false;
+    
+    alert(`✅ هش تولید شد!\n\nپسورد: ${password}\nهش: ${targetHash}\n\nحالا روی "شروع حمله" کلیک کنید!`);
+}
+
+async function md5(string) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(string);
+    try {
+        const hashBuffer = await crypto.subtle.digest('MD5', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+        // Fallback for browsers without MD5
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+}
+
+function generateRandomSalt() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./';
+    let salt = '';
+    for (let i = 0; i < 22; i++) {
+        salt += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return salt;
+}
+
+function generateRandomHash() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./';
+    let hash = '';
+    for (let i = 0; i < 31; i++) {
+        hash += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return hash;
+}
+
+async function startCracking() {
+    if (!targetHash) {
+        alert('ابتدا هش هدف را تولید کنید!');
+        return;
+    }
+    
+    crackingActive = true;
+    document.getElementById('startCrackBtn').disabled = true;
+    document.getElementById('crackingDisplay').classList.add('active');
+    document.getElementById('resultPanel').classList.remove('active');
+    
+    // Update display
+    document.getElementById('displayAlgo').textContent = selectedAlgo.toUpperCase();
+    document.getElementById('displayHash').textContent = targetHash;
+    document.getElementById('displayMethod').textContent = methodDescriptions[selectedMethod].title;
+    
+    // Reset stats
+    document.getElementById('attemptCount').textContent = '0';
+    document.getElementById('hashRate').textContent = '0';
+    document.getElementById('elapsedTime').textContent = '0s';
+    document.getElementById('statusText').textContent = 'در حال جستجو...';
+    document.getElementById('crackProgress').style.width = '0%';
+    document.getElementById('liveLog').innerHTML = '';
+    
+    // Start attack based on method
+    if (selectedMethod === 'dictionary') {
+        await dictionaryAttack();
+    } else if (selectedMethod === 'bruteforce') {
+        await bruteForceAttack();
+    } else if (selectedMethod === 'rainbow') {
+        await rainbowTableAttack();
+    }
+}
+
+async function dictionaryAttack() {
+    addLog('info', '🔍 شروع Dictionary Attack...');
+    addLog('info', `📖 تعداد پسوردها در Wordlist: ${wordlist.length}`);
+    
+    await sleep(500);
+    
+    const startTime = Date.now();
+    let attempts = 0;
+    let found = false;
+    
+    for (let i = 0; i < wordlist.length; i++) {
+        if (!crackingActive) break;
+        
+        const candidate = wordlist[i];
+        attempts++;
+        
+        // Step 1: Read password from wordlist
+        addLog('attempt', `[${attempts}] تلاش با پسورد: "${candidate}"`);
+        await sleep(100);
+        
+        // Step 2: Calculate hash
+        let candidateHash;
+        if (selectedAlgo === 'md5') {
+            candidateHash = await md5(candidate);
+            addLog('info', `   └─ MD5("${candidate}") = ${candidateHash}`, true);
+        } else if (selectedAlgo === 'sha256') {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(candidate);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            candidateHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            addLog('info', `   └─ SHA256("${candidate}") = ${candidateHash}`, true);
+        } else {
+            // bcrypt - تقلید تاخیر
+            await sleep(100);
+            addLog('info', `   └─ bcrypt("${candidate}", salt) محاسبه شد... (150ms)`, true);
+            candidateHash = targetHash; // For simulation
+        }
+        
+        await sleep(50);
+        
+        // Step 3: Compare
+        addLog('info', `   └─ مقایسه: ${candidateHash === targetHash ? '✅ MATCH!' : '❌ NO MATCH'}`, true);
+        
+        if (candidate === targetPassword) {
+            found = true;
+            addLog('success', `🎉 پسورد پیدا شد: "${candidate}"!`);
+            await showResult(attempts, Date.now() - startTime, candidate);
+            break;
+        } else {
+            addLog('fail', `   └─ ناموفق. ادامه جستجو...`, true);
+        }
+        
+        // Update stats
+        const elapsed = (Date.now() - startTime) / 1000;
+        document.getElementById('attemptCount').textContent = attempts;
+        document.getElementById('hashRate').textContent = Math.round(attempts / elapsed);
+        document.getElementById('elapsedTime').textContent = elapsed.toFixed(1) + 's';
+        document.getElementById('crackProgress').style.width = ((i + 1) / wordlist.length * 100) + '%';
+        
+        await sleep(selectedAlgo === 'bcrypt' ? 150 : 50);
+    }
+    
+    if (!found) {
+        addLog('fail', '❌ پسورد در Wordlist یافت نشد!');
+        document.getElementById('statusText').textContent = 'ناموفق';
+    }
+    
+    crackingActive = false;
+    document.getElementById('startCrackBtn').disabled = false;
+}
+
+async function bruteForceAttack() {
+    addLog('info', '🔍 شروع Brute Force Attack...');
+    addLog('info', '💪 تست تمام ترکیبات ممکن (a-z, 0-9)...');
+    
+    await sleep(500);
+    
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    const startTime = Date.now();
+    let attempts = 0;
+    let found = false;
+    const maxLength = 4; // محدود به 4 کاراکتر برای سرعت
+    
+    // Single char
+    for (let i = 0; i < chars.length && !found; i++) {
+        const candidate = chars[i];
+        attempts++;
+        
+        addLog('attempt', `[${attempts}] تلاش: "${candidate}"`);
+        
+        let candidateHash = await md5(candidate);
+        addLog('info', `   └─ Hash = ${candidateHash}`, true);
+        
+        if (candidate === targetPassword) {
+            found = true;
+            addLog('success', `🎉 پسورد پیدا شد: "${candidate}"!`);
+            await showResult(attempts, Date.now() - startTime, candidate);
+            break;
+        }
+        
+        // Update stats
+        const elapsed = (Date.now() - startTime) / 1000;
+        document.getElementById('attemptCount').textContent = attempts;
+        document.getElementById('hashRate').textContent = Math.round(attempts / elapsed);
+        document.getElementById('elapsedTime').textContent = elapsed.toFixed(1) + 's';
+        
+        await sleep(selectedAlgo === 'bcrypt' ? 150 : 30);
+    }
+    
+    // Two chars
+    if (!found) {
+        for (let i = 0; i < chars.length && !found; i++) {
+            for (let j = 0; j < chars.length && !found; j++) {
+                const candidate = chars[i] + chars[j];
+                attempts++;
+                
+                if (attempts % 10 === 0) {
+                    addLog('attempt', `[${attempts}] تلاش: "${candidate}"`);
+                    await sleep(20);
+                }
+                
+                if (candidate === targetPassword) {
+                    found = true;
+                    addLog('success', `🎉 پسورد پیدا شد: "${candidate}"!`);
+                    await showResult(attempts, Date.now() - startTime, candidate);
+                    break;
+                }
+                
+                const elapsed = (Date.now() - startTime) / 1000;
+                document.getElementById('attemptCount').textContent = attempts;
+                document.getElementById('hashRate').textContent = Math.round(attempts / elapsed);
+                document.getElementById('elapsedTime').textContent = elapsed.toFixed(1) + 's';
+            }
+        }
+    }
+    
+    if (!found) {
+        addLog('info', '⚠️ برای صرفه‌جویی در زمان، جستجو محدود شد.');
+        addLog('info', `💡 تا الان ${attempts} ترکیب تست شده است.`);
+    }
+    
+    crackingActive = false;
+    document.getElementById('startCrackBtn').disabled = false;
+}
+
+async function rainbowTableAttack() {
+    if (selectedAlgo === 'bcrypt') {
+        addLog('fail', '❌ Rainbow Table روی bcrypt کار نمی‌کند (به دلیل Salt)!');
+        crackingActive = false;
+        document.getElementById('startCrackBtn').disabled = false;
+        return;
+    }
+    
+    addLog('info', '🔍 شروع Rainbow Table Attack...');
+    addLog('info', '📊 بارگذاری Rainbow Table از حافظه...');
+    
+    await sleep(800);
+    
+    // Simulate pre-computed table
+    addLog('info', '✅ Rainbow Table بارگذاری شد (10M entries)');
+    addLog('info', '🔎 جستجوی هش در جدول...');
+    
+    await sleep(1000);
+    
+    const startTime = Date.now();
+    
+    // Simulate table lookup
+    for (let i = 0; i < 5; i++) {
+        addLog('attempt', `[${i + 1}] جستجو در Chain ${i + 1}/5...`);
+        await sleep(300);
+    }
+    
+    // Simulate finding in table
+    addLog('success', `✅ هش پیدا شد در Rainbow Table!`);
+    addLog('success', `🎉 پسورد: "${targetPassword}"`);
+    
+    await showResult(1, Date.now() - startTime, targetPassword, true);
+    
+    crackingActive = false;
+    document.getElementById('startCrackBtn').disabled = false;
+}
+
+async function showResult(attempts, timeMs, password, isRainbow = false) {
+    document.getElementById('foundPassword').textContent = password;
+    document.getElementById('finalAttempts').textContent = attempts.toLocaleString();
+    document.getElementById('finalTime').textContent = (timeMs / 1000).toFixed(2) + 's';
+    document.getElementById('finalRate').textContent = Math.round(attempts / (timeMs / 1000)) + ' h/s';
+    document.getElementById('statusText').textContent = '✅ موفق';
+    document.getElementById('statusText').classList.remove('danger');
+    document.getElementById('statusText').style.color = '#4ade80';
+    
+    // Process steps
+    const steps = isRainbow ? [
+        ['بارگذاری Rainbow Table', 'جدول پیش‌محاسبه شده از حافظه بارگذاری شد'],
+        ['جستجوی هش', `هش هدف در جدول جستجو شد: ${targetHash}`],
+        ['یافتن پسورد', `پسورد متناظر در جدول پیدا شد: ${password}`],
+        ['اتمام', 'حمله موفقیت‌آمیز بود (بسیار سریع!)']
+    ] : [
+        ['انتخاب پسورد', `پسورد کاندید از ${selectedMethod === 'dictionary' ? 'Wordlist' : 'ترکیبات'} انتخاب شد`],
+        ['محاسبه هش', `${selectedAlgo.toUpperCase()}("${password}") محاسبه شد`],
+        ['مقایسه', `هش محاسبه شده با هش هدف مقایسه شد`],
+        ['MATCH', `دو هش یکسان بودند → پسورد پیدا شد!`]
+    ];
+    
+    document.getElementById('processSteps').innerHTML = steps.map((step, i) => `
+        <tr>
+            <td style="color: #4fc3f7; font-weight: bold;">${i + 1}. ${step[0]}</td>
+            <td>${step[1]}</td>
+        </tr>
+    `).join('');
+    
+    document.getElementById('resultPanel').classList.add('active');
+    
+    await sleep(500);
+    document.getElementById('crackProgress').style.width = '100%';
+}
+
+function addLog(type, message, isSubStep = false) {
+    const log = document.getElementById('liveLog');
+    const entry = document.createElement('div');
+    entry.className = `log-entry ${type}`;
+    
+    const icon = {
+        attempt: '🔑',
+        fail: '❌',
+        success: '✅',
+        info: 'ℹ️'
+    }[type];
+    
+    entry.innerHTML = `<div ${isSubStep ? 'style="margin-left: 20px;"' : ''}>${icon} ${message}</div>`;
+    log.appendChild(entry);
+    log.scrollTop = log.scrollHeight;
+    
+    // Keep only last 50 entries
+    if (log.children.length > 50) {
+        log.removeChild(log.firstChild);
+    }
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+</script>
+{% endblock %}

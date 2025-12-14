@@ -1,0 +1,1126 @@
+{% extends 'base.html' %}
+
+{% block title %}مقایسه زنده MD5 vs bcrypt{% endblock %}
+
+{% block extra_css %}
+<style>
+    .comparison-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .page-title {
+        text-align: center;
+        padding: 40px 30px;
+        background: rgba(15, 23, 42, 0.95);
+        color: #00ff88;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 
+            0 0 30px rgba(0, 255, 136, 0.3),
+            0 4px 20px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-top: 3px solid #00ff88;
+    }
+    
+    .page-title h1 {
+        font-size: 2.5em;
+        margin-bottom: 15px;
+        font-weight: 800;
+        text-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+        font-family: 'Courier New', monospace;
+    }
+    
+    .page-title p {
+        color: #8be9b9;
+        font-size: 1.1em;
+        margin-top: 10px;
+    }
+    
+    .step-container {
+        background: rgba(15, 23, 42, 0.95);
+        padding: 35px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 
+            0 0 30px rgba(0, 255, 136, 0.2),
+            0 4px 20px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .step-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(0, 255, 136, 0.3);
+    }
+    
+    .step-number {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.3) 0%, rgba(0, 204, 102, 0.3) 100%);
+        border: 2px solid #00ff88;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #00ff88;
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+    }
+    
+    .step-title {
+        flex: 1;
+        font-size: 1.5em;
+        color: #00ff88;
+        font-weight: 700;
+        text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        color: #8be9b9;
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+    
+    .form-group input[type="text"],
+    .form-group input[type="password"] {
+        width: 100%;
+        padding: 15px 20px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-radius: 8px;
+        color: #00ff88;
+        font-size: 1.1em;
+        font-family: 'Courier New', monospace;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #00ff88;
+        box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+        background: rgba(0, 0, 0, 0.5);
+    }
+    
+    .btn-generate {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.3) 0%, rgba(0, 204, 102, 0.3) 100%);
+        border: 1px solid #00ff88;
+        border-radius: 8px;
+        color: #00ff88;
+        font-size: 1.2em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+    }
+    
+    .btn-generate:hover {
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.5) 0%, rgba(0, 204, 102, 0.5) 100%);
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+        transform: translateY(-2px);
+    }
+    
+    .hash-comparison {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-top: 30px;
+    }
+    
+    .hash-box {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .hash-box.md5 {
+        border-left: 4px solid #ff6b6b;
+        box-shadow: 0 0 20px rgba(220, 53, 69, 0.2);
+    }
+    
+    .hash-box.bcrypt {
+        border-left: 4px solid #4ade80;
+        box-shadow: 0 0 20px rgba(40, 167, 69, 0.2);
+    }
+    
+    .hash-box h3 {
+        margin-bottom: 15px;
+        font-size: 1.3em;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .hash-box.md5 h3 {
+        color: #ff6b6b;
+        text-shadow: 0 0 10px rgba(220, 53, 69, 0.5);
+    }
+    
+    .hash-box.bcrypt h3 {
+        color: #4ade80;
+        text-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+    }
+    
+    .hash-value {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 15px;
+        border-radius: 6px;
+        word-break: break-all;
+        font-family: 'Courier New', monospace;
+        font-size: 0.95em;
+        color: #00ff88;
+        margin-bottom: 15px;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .hash-stats {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-label {
+        color: #8be9b9;
+        font-size: 0.9em;
+        margin-bottom: 5px;
+    }
+    
+    .stat-value {
+        color: #00ff88;
+        font-size: 1.3em;
+        font-weight: bold;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .crack-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-top: 30px;
+    }
+    
+    .crack-box {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .btn-crack {
+        width: 100%;
+        padding: 15px;
+        border: 1px solid;
+        border-radius: 8px;
+        font-size: 1.1em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 15px;
+    }
+    
+    .btn-crack.md5 {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.3) 0%, rgba(185, 28, 28, 0.3) 100%);
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+    
+    .btn-crack.md5:hover:not(:disabled) {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.5) 0%, rgba(185, 28, 28, 0.5) 100%);
+        box-shadow: 0 0 30px rgba(220, 53, 69, 0.5);
+    }
+    
+    .btn-crack.bcrypt {
+        background: linear-gradient(135deg, rgba(40, 167, 69, 0.3) 0%, rgba(21, 128, 61, 0.3) 100%);
+        border-color: #4ade80;
+        color: #4ade80;
+    }
+    
+    .btn-crack.bcrypt:hover:not(:disabled) {
+        background: linear-gradient(135deg, rgba(40, 167, 69, 0.5) 0%, rgba(21, 128, 61, 0.5) 100%);
+        box-shadow: 0 0 30px rgba(40, 167, 69, 0.5);
+    }
+    
+    .btn-crack:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .crack-log {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(0, 255, 136, 0.2);
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 20px;
+        height: 400px;
+        overflow-y: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9em;
+    }
+    
+    .crack-log::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .crack-log::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 4px;
+    }
+    
+    .crack-log::-webkit-scrollbar-thumb {
+        background: rgba(0, 255, 136, 0.3);
+        border-radius: 4px;
+    }
+    
+    .log-entry {
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(0, 255, 136, 0.1);
+        color: #8be9b9;
+    }
+    
+    .log-entry.success {
+        color: #4ade80;
+        font-weight: bold;
+        animation: glow 0.5s ease-in-out;
+    }
+    
+    @keyframes glow {
+        0%, 100% { text-shadow: 0 0 5px rgba(74, 222, 128, 0.5); }
+        50% { text-shadow: 0 0 20px rgba(74, 222, 128, 1); }
+    }
+    
+    .log-entry.failed {
+        color: #666;
+    }
+    
+    .crack-stats {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 15px;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .crack-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .crack-stat {
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 6px;
+    }
+    
+    .crack-stat-label {
+        color: #8be9b9;
+        font-size: 0.85em;
+        margin-bottom: 5px;
+    }
+    
+    .crack-stat-value {
+        color: #00ff88;
+        font-size: 1.8em;
+        font-weight: bold;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .result-summary {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 25px;
+        border-radius: 10px;
+        margin-top: 30px;
+        border: 1px solid rgba(0, 255, 136, 0.3);
+    }
+    
+    .result-summary h2 {
+        color: #00ff88;
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 1.8em;
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+    
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    
+    .comparison-table th,
+    .comparison-table td {
+        padding: 15px;
+        text-align: center;
+        border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .comparison-table th {
+        background: rgba(0, 255, 136, 0.2);
+        color: #00ff88;
+        font-weight: bold;
+    }
+    
+    .comparison-table td {
+        color: #8be9b9;
+    }
+    
+    .winner {
+        background: rgba(40, 167, 69, 0.2);
+        color: #4ade80;
+        font-weight: bold;
+    }
+    
+    .loser {
+        background: rgba(220, 53, 69, 0.2);
+        color: #ff6b6b;
+    }
+    
+    .suggested-passwords {
+        background: rgba(33, 150, 243, 0.15);
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 15px;
+        border: 1px solid rgba(33, 150, 243, 0.3);
+    }
+    
+    .suggested-passwords h4 {
+        color: #4fc3f7;
+        margin-bottom: 10px;
+    }
+    
+    .password-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .password-tag {
+        background: rgba(33, 150, 243, 0.3);
+        color: #4fc3f7;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        border: 1px solid rgba(33, 150, 243, 0.5);
+        transition: all 0.2s ease;
+    }
+    
+    .password-tag:hover {
+        background: rgba(33, 150, 243, 0.5);
+        box-shadow: 0 0 15px rgba(33, 150, 243, 0.4);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="comparison-container">
+    <div class="page-title">
+        <h1>⚔️ مقایسه زنده: MD5 vs bcrypt</h1>
+        <p>🎯 تجربه واقعی کرک کردن هش‌ها - آموزش امنیت عملی</p>
+        <div style="margin-top: 15px; padding: 15px; background: rgba(255, 193, 7, 0.2); border-radius: 8px; border: 1px solid rgba(255, 193, 7, 0.4);">
+            <p style="color: #ffecb3; font-size: 0.95em; margin: 0;">
+                📊 <strong>Wordlist واقعی:</strong> این شبیه‌سازی از Top 84 پسورد پرکاربرد جهان استفاده می‌کند.
+                این پسوردها از نشت اطلاعات واقعی (RockYou, LinkedIn, Adobe) گرفته شده‌اند.
+            </p>
+        </div>
+    </div>
+
+    <!-- مرحله 1: انتخاب پسورد و تولید هش -->
+    <div class="step-container">
+        <div class="step-header">
+            <div class="step-number">1</div>
+            <div class="step-title">انتخاب پسورد و تولید هش‌ها</div>
+        </div>
+        
+        <form method="post" id="generateForm">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="generate_hashes">
+            
+            <div class="form-group">
+                <label>🔑 پسورد مورد نظر را وارد کنید:</label>
+                <input type="text" name="password" id="password" placeholder="مثال: admin123" value="{{ password }}" required>
+            </div>
+            
+            <div class="suggested-passwords">
+                <h4>💡 پسوردهای شبیه‌سازی شده (از Top 100 پسورد واقعی):</h4>
+                <div style="margin: 15px 0; color: #ff6b6b; font-size: 0.95em;">
+                    <strong>🔥 بسیار ضعیف (رتبه 1-10):</strong> پرکاربردترین پسوردهای دنیا
+                </div>
+                <div class="password-tags">
+                    <span class="password-tag" onclick="setPassword('123456')" style="background: rgba(255, 107, 107, 0.3); border-color: #ff6b6b; color: #ff6b6b;" title="رتبه #1 - ضعیف‌ترین پسورد جهان!">123456 💀</span>
+                    <span class="password-tag" onclick="setPassword('password')" style="background: rgba(255, 107, 107, 0.3); border-color: #ff6b6b; color: #ff6b6b;" title="رتبه #2">password 💀</span>
+                    <span class="password-tag" onclick="setPassword('12345678')" style="background: rgba(255, 107, 107, 0.3); border-color: #ff6b6b; color: #ff6b6b;" title="رتبه #3">12345678 💀</span>
+                    <span class="password-tag" onclick="setPassword('qwerty')" style="background: rgba(255, 107, 107, 0.3); border-color: #ff6b6b; color: #ff6b6b;" title="رتبه #4">qwerty 💀</span>
+                </div>
+                <div style="margin: 15px 0; color: #ffa726; font-size: 0.95em;">
+                    <strong>⚠️ ضعیف (رتبه 10-30):</strong> پسوردهای رایج اما ناامن
+                </div>
+                <div class="password-tags">
+                    <span class="password-tag" onclick="setPassword('dragon')" style="background: rgba(255, 167, 38, 0.3); border-color: #ffa726; color: #ffa726;" title="رتبه #10">dragon ⚠️</span>
+                    <span class="password-tag" onclick="setPassword('baseball')" style="background: rgba(255, 167, 38, 0.3); border-color: #ffa726; color: #ffa726;" title="رتبه #12">baseball ⚠️</span>
+                    <span class="password-tag" onclick="setPassword('football')" style="background: rgba(255, 167, 38, 0.3); border-color: #ffa726; color: #ffa726;" title="رتبه #14">football ⚠️</span>
+                    <span class="password-tag" onclick="setPassword('monkey')" style="background: rgba(255, 167, 38, 0.3); border-color: #ffa726; color: #ffa726;" title="رتبه #15">monkey ⚠️</span>
+                </div>
+                <div style="margin: 15px 0; color: #4fc3f7; font-size: 0.95em;">
+                    <strong>🎯 برای نمایش bcrypt کند (رتبه 50-80):</strong> تست 3-6 ثانیه‌ای
+                </div>
+                <div class="password-tags">
+                    <span class="password-tag" onclick="setPassword('thunder')" style="background: rgba(79, 195, 247, 0.3); border-color: #4fc3f7; color: #4fc3f7;" title="رتبه #74 - bcrypt ~4 ثانیه">thunder 🔥</span>
+                    <span class="password-tag" onclick="setPassword('matrix')" style="background: rgba(79, 195, 247, 0.3); border-color: #4fc3f7; color: #4fc3f7;" title="رتبه #80 - bcrypt ~5 ثانیه">matrix 🔥</span>
+                </div>
+                <div style="margin-top: 15px; padding: 12px; background: rgba(255, 193, 7, 0.15); border-radius: 6px; border-right: 3px solid #ffc107;">
+                    <small style="color: #ffecb3; font-size: 0.85em;">
+                        📚 <strong>منبع:</strong> این wordlist از پسوردهای واقعی نشت‌شده (Data Breaches) گرفته شده است.
+                        تمام این پسوردها در حملات واقعی استفاده می‌شوند.
+                    </small>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-generate">🚀 تولید هش‌ها و شروع مقایسه</button>
+        </form>
+        
+        {% if md5_hash %}
+        <div class="hash-comparison">
+            <div class="hash-box md5">
+                <h3>🔴 MD5 Hash (آسیب‌پذیر)</h3>
+                <div class="hash-value">{{ md5_hash }}</div>
+                <div class="hash-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">زمان تولید</div>
+                        <div class="stat-value">{{ md5_gen_time|floatformat:6 }}s</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">طول هش</div>
+                        <div class="stat-value">32</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hash-box bcrypt">
+                <h3>🟢 bcrypt Hash (امن)</h3>
+                <div class="hash-value">{{ bcrypt_hash }}</div>
+                <div class="hash-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">زمان تولید</div>
+                        <div class="stat-value">{{ bcrypt_gen_time|floatformat:3 }}s</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">طول هش</div>
+                        <div class="stat-value">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if md5_hash %}
+    <!-- مرحله 2: شروع کرک -->
+    <div class="step-container">
+        <div class="step-header">
+            <div class="step-number">2</div>
+            <div class="step-title">کرک زنده هش‌ها با Dictionary Attack</div>
+        </div>
+        
+        <div class="crack-section">
+            <!-- MD5 Crack -->
+            <div class="crack-box">
+                <h3 style="color: #ff6b6b; text-shadow: 0 0 10px rgba(220, 53, 69, 0.5);">🔴 کرک MD5</h3>
+                <div style="background: rgba(255, 107, 107, 0.1); padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 3px solid #ff6b6b;">
+                    <div style="color: #ff6b6b; font-weight: bold; margin-bottom: 8px;">⚠️ چرا MD5 آسیب‌پذیر است:</div>
+                    <ul style="color: #ffb3b3; font-size: 0.9em; margin: 0; padding-right: 20px;">
+                        <li>هیچ Salt ندارد → Rainbow Table کار می‌کند</li>
+                        <li>خیلی سریع است (~0.01ms هر تلاش)</li>
+                        <li>هر پسورد همیشه هش یکسان تولید می‌کند</li>
+                    </ul>
+                </div>
+                <button class="btn-crack md5" onclick="startCrack('md5')">⚡ شروع کرک MD5</button>
+                
+                <!-- Process Steps -->
+                <div id="md5-process" style="display: none; margin-top: 15px;"></div>
+                
+                <div class="crack-stats" id="md5-stats" style="display: none;">
+                    <div class="crack-stats-grid">
+                        <div class="crack-stat">
+                            <div class="crack-stat-label">تلاش‌ها</div>
+                            <div class="crack-stat-value" id="md5-attempts">0</div>
+                        </div>
+                        <div class="crack-stat">
+                            <div class="crack-stat-label">زمان کل</div>
+                            <div class="crack-stat-value" id="md5-time">0s</div>
+                        </div>
+                        <div class="crack-stat">
+                            <div class="crack-stat-label">وضعیت</div>
+                            <div class="crack-stat-value" id="md5-status">...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="crack-log" id="md5-log" style="display: none;"></div>
+            </div>
+            
+            <!-- bcrypt Crack -->
+            <div class="crack-box">
+                <h3 style="color: #4ade80; text-shadow: 0 0 10px rgba(40, 167, 69, 0.5);">🟢 کرک bcrypt</h3>
+                <div style="background: rgba(74, 222, 128, 0.1); padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 3px solid #4ade80;">
+                    <div style="color: #4ade80; font-weight: bold; margin-bottom: 8px;">🛡️ چرا bcrypt امن است:</div>
+                    <ul style="color: #8be9b9; font-size: 0.9em; margin: 0; padding-right: 20px;">
+                        <li>Salt منحصر به فرد دارد → Rainbow Table کار نمی‌کند</li>
+                        <li>خیلی کند است (~150ms هر تلاش)</li>
+                        <li>Cost Factor 12 = 4096 دور هش‌سازی</li>
+                        <li>هر هش متفاوت است حتی برای پسورد یکسان</li>
+                    </ul>
+                </div>
+                <button class="btn-crack bcrypt" onclick="startCrack('bcrypt')">🛡️ شروع کرک bcrypt</button>
+                
+                <!-- Process Steps -->
+                <div id="bcrypt-process" style="display: none; margin-top: 15px;"></div>
+                
+                <div class="crack-stats" id="bcrypt-stats" style="display: none;">
+                    <div class="crack-stats-grid">
+                        <div class="crack-stat">
+                            <div class="crack-stat-label">تلاش‌ها</div>
+                            <div class="crack-stat-value" id="bcrypt-attempts">0</div>
+                        </div>
+                        <div class="crack-stat">
+                            <div class="crack-stat-label">زمان کل</div>
+                            <div class="crack-stat-value" id="bcrypt-time">0s</div>
+                        </div>
+                        <div class="crack-stat">
+                            <div class="crack-stat-label">وضعیت</div>
+                            <div class="crack-stat-value" id="bcrypt-status">...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="crack-log" id="bcrypt-log" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- مرحله 3: نتایج -->
+    <div class="result-summary" id="results" style="display: none;">
+        <h2>📊 نتایج نهایی مقایسه</h2>
+        
+        <!-- جدول مقایسه اصلی -->
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>ویژگی</th>
+                    <th>MD5</th>
+                    <th>bcrypt</th>
+                    <th>تفاوت</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>زمان کرک</td>
+                    <td id="result-md5-time" class="loser">-</td>
+                    <td id="result-bcrypt-time" class="winner">-</td>
+                    <td id="result-time-diff">-</td>
+                </tr>
+                <tr>
+                    <td>تعداد تلاش‌ها</td>
+                    <td id="result-md5-attempts">-</td>
+                    <td id="result-bcrypt-attempts">-</td>
+                    <td id="result-attempts-diff">-</td>
+                </tr>
+                <tr>
+                    <td>سرعت (تلاش/ثانیه)</td>
+                    <td id="result-md5-speed" class="loser">-</td>
+                    <td id="result-bcrypt-speed" class="winner">-</td>
+                    <td id="result-speed-diff">-</td>
+                </tr>
+                <tr>
+                    <td>میانگین زمان هر تلاش</td>
+                    <td id="result-md5-avg">-</td>
+                    <td id="result-bcrypt-avg">-</td>
+                    <td id="result-avg-diff">-</td>
+                </tr>
+                <tr>
+                    <td>وضعیت</td>
+                    <td id="result-md5-status">-</td>
+                    <td id="result-bcrypt-status">-</td>
+                    <td>-</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <!-- نتیجه‌گیری -->
+        <div style="margin-top: 30px; padding: 20px; background: rgba(0, 255, 136, 0.15); border-radius: 10px; border: 1px solid rgba(0, 255, 136, 0.3); text-align: center;">
+            <h3 style="color: #00ff88; margin-bottom: 15px;">🎓 نتیجه‌گیری</h3>
+            <p style="color: #8be9b9; font-size: 1.1em; line-height: 1.8;" id="conclusion-text"></p>
+        </div>
+        
+        <!-- توضیحات فنی -->
+        <div style="margin-top: 25px; padding: 25px; background: rgba(79, 195, 247, 0.1); border-radius: 10px; border: 1px solid rgba(79, 195, 247, 0.3);">
+            <h3 style="color: #4fc3f7; margin-bottom: 20px; text-align: center;">🔬 تحلیل فنی</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                <div style="background: rgba(255, 107, 107, 0.15); padding: 20px; border-radius: 8px; border-left: 3px solid #ff6b6b;">
+                    <h4 style="color: #ff6b6b; margin-bottom: 15px;">🔴 MD5</h4>
+                    <ul style="color: #ffb3b3; font-size: 0.95em; line-height: 1.8; margin: 0; padding-right: 20px;">
+                        <li><strong>الگوریتم:</strong> تابع هش رمزنگاری قدیمی (1992)</li>
+                        <li><strong>Salt:</strong> ❌ ندارد</li>
+                        <li><strong>سرعت:</strong> خیلی سریع (~0.01ms)</li>
+                        <li><strong>امنیت:</strong> ❌ برای پسورد مناسب نیست</li>
+                        <li><strong>Rainbow Table:</strong> ✅ کار می‌کند</li>
+                        <li><strong>کاربرد:</strong> فقط برای checksum فایل‌ها</li>
+                    </ul>
+                </div>
+                
+                <div style="background: rgba(74, 222, 128, 0.15); padding: 20px; border-radius: 8px; border-left: 3px solid #4ade80;">
+                    <h4 style="color: #4ade80; margin-bottom: 15px;">🟢 bcrypt</h4>
+                    <ul style="color: #8be9b9; font-size: 0.95em; line-height: 1.8; margin: 0; padding-right: 20px;">
+                        <li><strong>الگوریتم:</strong> Blowfish-based (1999)</li>
+                        <li><strong>Salt:</strong> ✅ منحصر به فرد (22 کاراکتر)</li>
+                        <li><strong>سرعت:</strong> کند (~150ms با Cost 12)</li>
+                        <li><strong>امنیت:</strong> ✅ برای پسورد عالی</li>
+                        <li><strong>Rainbow Table:</strong> ❌ کار نمی‌کند</li>
+                        <li><strong>Cost Factor:</strong> قابل تنظیم (پیشنهاد: 12+)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- محاسبات واقعی -->
+        <div id="real-world-calc" style="margin-top: 25px; padding: 25px; background: rgba(255, 167, 38, 0.15); border-radius: 10px; border: 1px solid rgba(255, 167, 38, 0.3);">
+            <h3 style="color: #ffa726; margin-bottom: 20px; text-align: center;">🌍 محاسبات دنیای واقعی</h3>
+            <p style="color: #ffcc80; text-align: center; margin-bottom: 20px;">
+                اگر هکر بخواهد 1 میلیارد پسورد را تست کند، چقدر طول می‌کشد؟
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; text-align: center;">
+                <div style="background: rgba(255, 107, 107, 0.2); padding: 20px; border-radius: 8px;">
+                    <div style="color: #ff6b6b; font-size: 1.3em; font-weight: bold; margin-bottom: 10px;">MD5</div>
+                    <div id="md5-real-time" style="color: #ffb3b3; font-size: 2em; font-weight: bold; margin: 15px 0;">-</div>
+                    <div style="color: #ffb3b3; font-size: 0.9em;">⚠️ خطرناک - خیلی سریع!</div>
+                </div>
+                <div style="background: rgba(74, 222, 128, 0.2); padding: 20px; border-radius: 8px;">
+                    <div style="color: #4ade80; font-size: 1.3em; font-weight: bold; margin-bottom: 10px;">bcrypt</div>
+                    <div id="bcrypt-real-time" style="color: #8be9b9; font-size: 2em; font-weight: bold; margin: 15px 0;">-</div>
+                    <div style="color: #8be9b9; font-size: 0.9em;">✅ امن - خیلی کند!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function setPassword(pwd) {
+    document.getElementById('password').value = pwd;
+}
+
+const md5Results = {};
+const bcryptResults = {};
+
+// Wordlist واقعی - برگرفته از Top 100 پسوردهای پرکاربرد جهان
+// منبع: نشت اطلاعات واقعی (RockYou, LinkedIn, Adobe breaches)
+const wordlist = [
+    '123456',        // #1 - ضعیف‌ترین پسورد
+    'password',      // #2
+    '12345678',      // #3
+    'qwerty',        // #4
+    '123456789',     // #5
+    '12345',         // #6
+    '1234',          // #7
+    '111111',        // #8
+    '1234567',       // #9
+    'dragon',        // #10
+    '123123',        // #11
+    'baseball',      // #12
+    'abc123',        // #13
+    'football',      // #14
+    'monkey',        // #15
+    'letmein',       // #16
+    'shadow',        // #17
+    'master',        // #18
+    '666666',        // #19
+    'qwertyuiop',    // #20
+    '123321',        // #21
+    'mustang',       // #22
+    '1234567890',    // #23
+    'password1',     // #24
+    '000000',        // #25
+    'trustno1',      // #26
+    'jordan',        // #27
+    'jennifer',      // #28
+    'zxcvbnm',       // #29
+    'asdfgh',        // #30
+    'hunter',        // #31
+    'buster',        // #32
+    'soccer',        // #33
+    'harley',        // #34
+    'batman',        // #35
+    'andrew',        // #36
+    'tigger',        // #37
+    'sunshine',      // #38
+    'iloveyou',      // #39
+    '2000',          // #40
+    'charlie',       // #41
+    'robert',        // #42
+    'thomas',        // #43
+    'hockey',        // #44
+    'ranger',        // #45
+    'daniel',        // #46
+    'starwars',      // #47
+    'klaster',       // #48
+    '112233',        // #49
+    'george',        // #50
+    'computer',      // #51
+    'michelle',      // #52
+    'jessica',       // #53
+    'pepper',        // #54
+    '1111',          // #55
+    'zxcvbn',        // #56
+    '555555',        // #57
+    '131313',        // #58
+    'freedom',       // #59
+    '777777',        // #60
+    'pass',          // #61
+    'maggie',        // #62
+    '159753',        // #63
+    'aaaaaa',        // #64
+    'ginger',        // #65
+    'princess',      // #66
+    'joshua',        // #67
+    'cheese',        // #68
+    'amanda',        // #69
+    'summer',        // #70
+    'love',          // #71
+    'ashley',        // #72
+    'nicole',        // #73
+    'chelsea',       // #74
+    'biteme',        // #75
+    'matthew',       // #76
+    'access',        // #77
+    'yankees',       // #78
+    '987654321',     // #79
+    'dallas',        // #80
+    'austin',        // #81
+    'thunder',       // #82 - برای تست bcrypt
+    'taylor',        // #83
+    'matrix'         // #84 - برای تست bcrypt
+];
+
+// Process steps برای نمایش جزئیات
+const processSteps = {
+    md5: [
+        '🔍 دریافت هش هدف از سرور',
+        '📚 بارگذاری wordlist (84 پسورد از Top 100 دنیا)',
+        '⚡ شروع حلقه تست سریع MD5',
+        '🔄 محاسبه هش MD5 برای هر پسورد (~0.01ms)',
+        '🔍 مقایسه با هش هدف',
+        '✅ پیدا شد یا ادامه به پسورد بعدی'
+    ],
+    bcrypt: [
+        '🔍 دریافت هش هدف (شامل Salt)',
+        '🔐 استخراج Salt از هش ($2b$12$...)',
+        '📚 بارگذاری wordlist (84 پسورد از Top 100 دنیا)',
+        '🐌 شروع حلقه تست کند bcrypt',
+        '🔄 محاسبه هش bcrypt با Cost=12 (4096 دور)',
+        '⏱️ هر تلاش ~150ms طول می‌کشد',
+        '🔍 مقایسه با هش هدف',
+        '✅ پیدا شد یا ادامه به پسورد بعدی'
+    ]
+};
+
+async function startCrack(hashType) {
+    const hash = hashType === 'md5' ? '{{ md5_hash }}' : '{{ bcrypt_hash }}';
+    const logDiv = document.getElementById(`${hashType}-log`);
+    const statsDiv = document.getElementById(`${hashType}-stats`);
+    const processDiv = document.getElementById(`${hashType}-process`);
+    const button = event.target;
+    
+    // نمایش المان‌ها
+    logDiv.style.display = 'block';
+    statsDiv.style.display = 'block';
+    processDiv.style.display = 'block';
+    
+    // نمایش مراحل فرآیند
+    showProcessSteps(hashType);
+    
+    logDiv.innerHTML = '<div class="log-entry" style="color: #4fc3f7; font-weight: bold; font-size: 1.05em;">🚀 شروع حمله Dictionary Attack...</div>';
+    logDiv.innerHTML += '<div class="log-entry" style="color: #8be9b9;">📊 تعداد کل پسوردها در wordlist: ' + wordlist.length + '</div>';
+    
+    // غیرفعال کردن دکمه
+    button.disabled = true;
+    button.textContent = hashType === 'md5' ? '⏳ در حال کرک MD5...' : '⏳ در حال کرک bcrypt...';
+    
+    // شبیه‌سازی تأخیر برای نمایش مراحل
+    await sleep(800);
+    
+    try {
+        const startTime = Date.now();
+        
+        const response = await fetch('{% url "crack_hash_live" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                hash: hash,
+                hash_type: hashType,
+                wordlist: wordlist
+            })
+        });
+        
+        const data = await response.json();
+        const totalTime = (Date.now() - startTime) / 1000;
+        
+        if (hashType === 'md5') {
+            md5Results.data = data;
+        } else {
+            bcryptResults.data = data;
+        }
+        
+        // نمایش لاگ‌ها با انیمیشن
+        await displayCrackLogAnimated(hashType, data);
+        
+        // به‌روزرسانی آمار
+        updateStats(hashType, data);
+        
+        // نمایش آمار نهایی
+        displayFinalStats(hashType, data, totalTime);
+        
+        // بررسی برای نمایش نتایج نهایی
+        if (md5Results.data && bcryptResults.data) {
+            showFinalResults();
+        }
+        
+    } catch (error) {
+        logDiv.innerHTML += `<div class="log-entry failed">❌ خطا: ${error.message}</div>`;
+    } finally {
+        button.disabled = false;
+        button.textContent = hashType === 'md5' ? '✓ کرک MD5 تکمیل شد' : '✓ کرک bcrypt تکمیل شد';
+    }
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function showProcessSteps(hashType) {
+    const processDiv = document.getElementById(`${hashType}-process`);
+    const steps = processSteps[hashType];
+    
+    let html = '<div style="padding: 15px; background: rgba(0, 0, 0, 0.3); border-radius: 8px; margin-bottom: 15px;">';
+    html += '<div style="color: #00ff88; font-weight: bold; margin-bottom: 10px;">🔧 مراحل فرآیند ' + (hashType === 'md5' ? 'MD5' : 'bcrypt') + ':</div>';
+    
+    steps.forEach((step, index) => {
+        html += `<div style="color: #8be9b9; padding: 5px 0; font-size: 0.9em;">
+            <span style="color: #4fc3f7; font-weight: bold;">${index + 1}.</span> ${step}
+        </div>`;
+    });
+    
+    html += '</div>';
+    processDiv.innerHTML = html;
+}
+
+async function displayCrackLogAnimated(hashType, data) {
+    const logDiv = document.getElementById(`${hashType}-log`);
+    
+    // نمایش تدریجی لاگ‌ها برای جلوه بصری بهتر
+    for (let i = 0; i < data.attempts_log.length; i++) {
+        const log = data.attempts_log[i];
+        const entryClass = log.match ? 'success' : 'failed';
+        const icon = log.match ? '✅' : '❌';
+        
+        // برای bcrypt اطلاعات بیشتر
+        let detailInfo = '';
+        if (hashType === 'bcrypt' && log.time > 100) {
+            const iterations = 4096; // Cost 12 = 2^12
+            detailInfo = ` | 🔄 ${iterations} دور`;
+        }
+        
+        const entry = `
+            <div class="log-entry ${entryClass}">
+                [#${log.attempt}] ${icon} تست: "<span style="font-weight: bold;">${log.password}</span>" | ⏱️ ${log.time}ms${detailInfo}
+            </div>
+        `;
+        logDiv.innerHTML += entry;
+        
+        // اسکرول خودکار
+        logDiv.scrollTop = logDiv.scrollHeight;
+        
+        // تأخیر کمی برای نمایش تدریجی (فقط برای چند مورد اول)
+        if (i < 3 || log.match) {
+            await sleep(50);
+        }
+    }
+    
+    await sleep(300);
+    
+    if (data.found) {
+        logDiv.innerHTML += `
+            <div class="log-entry success" style="font-size: 1.15em; padding: 20px; margin-top: 15px; background: rgba(74, 222, 128, 0.25); border: 2px solid #4ade80; border-radius: 8px; animation: glow 1s ease-in-out;">
+                🎯 پسورد کرک شد: "<strong style="font-size: 1.2em;">${data.password}</strong>"<br>
+                <span style="font-size: 0.9em; color: #8be9b9;">✓ تعداد تلاش: ${data.attempts} | ⏱️ زمان کل: ${data.time_elapsed.toFixed(3)}s</span>
+            </div>
+        `;
+    } else {
+        logDiv.innerHTML += `
+            <div class="log-entry failed" style="padding: 20px; margin-top: 15px; background: rgba(255, 107, 107, 0.15); border: 1px solid #ff6b6b; border-radius: 8px;">
+                ❌ پسورد در wordlist یافت نشد<br>
+                <span style="font-size: 0.9em;">تلاش‌های انجام شده: ${data.attempts} | زمان کل: ${data.time_elapsed.toFixed(3)}s</span>
+            </div>
+        `;
+    }
+    
+    logDiv.scrollTop = logDiv.scrollHeight;
+}
+
+function displayFinalStats(hashType, data, totalTime) {
+    const logDiv = document.getElementById(`${hashType}-log`);
+    
+    const avgTimePerAttempt = (data.time_elapsed / data.attempts * 1000).toFixed(2);
+    const attemptsPerSecond = (data.attempts / data.time_elapsed).toFixed(2);
+    
+    let html = `
+        <div style="margin-top: 20px; padding: 20px; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 8px;">
+            <div style="color: #00ff88; font-weight: bold; font-size: 1.1em; margin-bottom: 15px;">📊 آمار نهایی:</div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; color: #8be9b9; font-size: 0.95em;">
+                <div>⏱️ میانگین زمان هر تلاش: <strong style="color: #00ff88;">${avgTimePerAttempt}ms</strong></div>
+                <div>🚀 سرعت: <strong style="color: #00ff88;">${attemptsPerSecond} تلاش/ثانیه</strong></div>
+                <div>🔢 کل تلاش‌ها: <strong style="color: #00ff88;">${data.attempts}</strong></div>
+                <div>⏰ زمان کل: <strong style="color: #00ff88;">${data.time_elapsed.toFixed(3)}s</strong></div>
+    `;
+    
+    if (hashType === 'bcrypt') {
+        const costFactor = 12;
+        const iterations = Math.pow(2, costFactor);
+        html += `
+                <div style="grid-column: 1 / -1;">
+                    🔐 Cost Factor: <strong style="color: #00ff88;">12</strong> 
+                    (هر تلاش = <strong style="color: #ffa726;">${iterations.toLocaleString()}</strong> دور هش‌سازی)
+                </div>
+        `;
+    }
+    
+    html += `
+            </div>
+        </div>
+    `;
+    
+    logDiv.innerHTML += html;
+    logDiv.scrollTop = logDiv.scrollHeight;
+}
+
+function updateStats(hashType, data) {
+    document.getElementById(`${hashType}-attempts`).textContent = data.attempts;
+    document.getElementById(`${hashType}-time`).textContent = data.time_elapsed.toFixed(3) + 's';
+    document.getElementById(`${hashType}-status`).textContent = data.found ? '✓' : '✗';
+    
+    if (data.found) {
+        document.getElementById(`${hashType}-status`).style.color = '#4ade80';
+    } else {
+        document.getElementById(`${hashType}-status`).style.color = '#ff6b6b';
+    }
+}
+
+function showFinalResults() {
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.style.display = 'block';
+    
+    const md5 = md5Results.data;
+    const bcrypt = bcryptResults.data;
+    
+    // زمان کرک
+    document.getElementById('result-md5-time').textContent = md5.time_elapsed.toFixed(3) + 's';
+    document.getElementById('result-bcrypt-time').textContent = bcrypt.time_elapsed.toFixed(3) + 's';
+    const timeDiff = (bcrypt.time_elapsed / md5.time_elapsed).toFixed(0);
+    document.getElementById('result-time-diff').textContent = timeDiff + 'x کندتر';
+    document.getElementById('result-time-diff').className = 'winner';
+    
+    // تعداد تلاش‌ها
+    document.getElementById('result-md5-attempts').textContent = md5.attempts;
+    document.getElementById('result-bcrypt-attempts').textContent = bcrypt.attempts;
+    if (md5.attempts === bcrypt.attempts) {
+        document.getElementById('result-attempts-diff').textContent = 'یکسان';
+    } else {
+        document.getElementById('result-attempts-diff').textContent = Math.abs(md5.attempts - bcrypt.attempts) + ' تفاوت';
+    }
+    
+    // سرعت
+    const md5Speed = (md5.attempts / md5.time_elapsed).toFixed(0);
+    const bcryptSpeed = (bcrypt.attempts / bcrypt.time_elapsed).toFixed(2);
+    document.getElementById('result-md5-speed').textContent = md5Speed + ' تلاش/ثانیه';
+    document.getElementById('result-bcrypt-speed').textContent = bcryptSpeed + ' تلاش/ثانیه';
+    const speedDiff = (parseFloat(md5Speed) / parseFloat(bcryptSpeed)).toFixed(0);
+    document.getElementById('result-speed-diff').textContent = speedDiff + 'x سریعتر';
+    document.getElementById('result-speed-diff').className = 'loser';
+    
+    // میانگین زمان هر تلاش
+    const md5Avg = (md5.time_elapsed / md5.attempts * 1000).toFixed(3);
+    const bcryptAvg = (bcrypt.time_elapsed / bcrypt.attempts * 1000).toFixed(2);
+    document.getElementById('result-md5-avg').textContent = md5Avg + 'ms';
+    document.getElementById('result-bcrypt-avg').textContent = bcryptAvg + 'ms';
+    document.getElementById('result-md5-avg').className = 'loser';
+    document.getElementById('result-bcrypt-avg').className = 'winner';
+    const avgDiff = (parseFloat(bcryptAvg) / parseFloat(md5Avg)).toFixed(0);
+    document.getElementById('result-avg-diff').textContent = avgDiff + 'x کندتر';
+    document.getElementById('result-avg-diff').className = 'winner';
+    
+    // وضعیت
+    document.getElementById('result-md5-status').textContent = md5.found ? '✓ کرک شد' : '✗ کرک نشد';
+    document.getElementById('result-bcrypt-status').textContent = bcrypt.found ? '✓ کرک شد' : '✗ کرک نشد';
+    
+    // نتیجه‌گیری
+    const conclusion = `
+        bcrypt حدود ${timeDiff} برابر کندتر از MD5 است! 
+        MD5 می‌تواند ${md5Speed} تلاش در ثانیه انجام دهد در حالی که bcrypt فقط ${bcryptSpeed} تلاش.
+        این یعنی برای کرک ${md5.attempts} پسورد: MD5 تنها ${md5.time_elapsed.toFixed(3)} ثانیه نیاز دارد، 
+        ولی bcrypt ${bcrypt.time_elapsed.toFixed(3)} ثانیه طول می‌کشد.
+        با یک wordlist بزرگتر (مثلاً 1 میلیون پسورد)، تفاوت به هزاران برابر می‌رسد!
+    `;
+    document.getElementById('conclusion-text').textContent = conclusion;
+    
+    // محاسبات دنیای واقعی
+    const oneBillion = 1000000000;
+    const md5TimeForBillion = oneBillion / parseFloat(md5Speed);
+    const bcryptTimeForBillion = oneBillion / parseFloat(bcryptSpeed);
+    
+    // تبدیل به واحد مناسب
+    const md5Formatted = formatTime(md5TimeForBillion);
+    const bcryptFormatted = formatTime(bcryptTimeForBillion);
+    
+    document.getElementById('md5-real-time').textContent = md5Formatted;
+    document.getElementById('bcrypt-real-time').textContent = bcryptFormatted;
+    
+    // اسکرول به نتایج
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function formatTime(seconds) {
+    if (seconds < 60) {
+        return seconds.toFixed(1) + ' ثانیه';
+    } else if (seconds < 3600) {
+        return (seconds / 60).toFixed(1) + ' دقیقه';
+    } else if (seconds < 86400) {
+        return (seconds / 3600).toFixed(1) + ' ساعت';
+    } else if (seconds < 31536000) {
+        return (seconds / 86400).toFixed(1) + ' روز';
+    } else {
+        return (seconds / 31536000).toFixed(1) + ' سال';
+    }
+}
+</script>
+{% endblock %}

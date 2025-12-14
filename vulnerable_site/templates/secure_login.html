@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}ورود امن - bcrypt{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-box {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 40px 45px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(40, 167, 69, 0.15);
+        border-top: 4px solid #28a745;
+    }
+    
+    .login-box h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 30px;
+        font-size: 1.9em;
+        font-weight: 700;
+    }
+    
+    .secure-badge {
+        background: #28a745;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 25px;
+        font-weight: 700;
+        box-shadow: 0 2px 6px rgba(40, 167, 69, 0.3);
+    }
+    
+    .form-group {
+        margin-bottom: 22px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 0.95em;
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 13px 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1em;
+        transition: all 0.2s ease;
+        background: #f8f9fa;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #28a745;
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+        background: white;
+    }
+    
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        background: #28a745;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.05em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-top: 10px;
+    }
+    
+    .btn-login:hover {
+        background: #218838;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(40, 167, 69, 0.3);
+    }
+    
+    .btn-login:active {
+        transform: translateY(0);
+    }
+    
+    .security-info {
+        margin-top: 30px;
+        padding: 22px 25px;
+        background: white;
+        border-radius: 10px;
+        border-right: 4px solid #28a745;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <div class="secure-badge">
+        🛡️ سیستم لاگین امن با bcrypt
+    </div>
+    
+    <h2>🔐 ورود امن</h2>
+    
+    <form method="post" action="{% url 'secure_login' %}">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="username">👤 نام کاربری:</label>
+            <input type="text" id="username" name="username" required autofocus placeholder="نام کاربری خود را وارد کنید">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">🔑 رمز عبور:</label>
+            <input type="password" id="password" name="password" required placeholder="رمز عبور خود را وارد کنید">
+        </div>
+        
+        <button type="submit" class="btn-login">ورود امن</button>
+    </form>
+    
+    <div style="margin-top: 20px; padding: 15px; background: #d1ecf1; border-radius: 8px; border-right: 4px solid #17a2b8;">
+        <h4 style="color: #0c5460; margin-bottom: 10px;">🧪 حساب‌های تست:</h4>
+        <p style="line-height: 1.8; color: #0c5460; font-family: 'Courier New', monospace; font-size: 0.9em;">
+            secure_admin / admin123
+            <br>secure_test / password
+        </p>
+    </div>
+</div>
+
+<div class="security-info">
+    <h4 style="color: #28a745; margin-bottom: 15px;">✅ ویژگی‌های امنیتی این صفحه:</h4>
+    <ul style="line-height: 2; text-align: right; color: #155724;">
+        <li><strong>bcrypt hashing:</strong> هش با 2^12 round</li>
+        <li><strong>Salt خودکار:</strong> هر پسورد یک Salt منحصر به فرد</li>
+        <li><strong>کند به صورت عمدی:</strong> ~0.3 ثانیه برای هر تلاش</li>
+        <li><strong>مقاوم در برابر GPU:</strong> حتی با GPU هم کرک سخت است</li>
+        <li><strong>قابل ارتقا:</strong> Cost factor قابل افزایش در آینده</li>
+    </ul>
+    
+    <div style="margin-top: 20px; padding: 15px; background: #d4edda; border-radius: 8px;">
+        <strong style="color: #155724;">💡 نکته:</strong>
+        <p style="margin-top: 10px; color: #155724; line-height: 1.6;">
+            با استفاده از bcrypt، حتی اگر دیتابیس لو برود، کرک کردن 
+            پسوردها سال‌ها زمان می‌برد! این یعنی امنیت واقعی.
+        </p>
+    </div>
+</div>
+
+<div style="margin-top: 20px; text-align: center;">
+    <a href="{% url 'login' %}" style="color: #dc3545; text-decoration: none; font-weight: bold;">
+        ← بازگشت به صفحه لاگین آسیب‌پذیر
+    </a>
+</div>
+{% endblock %}

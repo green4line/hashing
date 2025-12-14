@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}صفحه اصلی - کاربران آسیب‌پذیر{% endblock %}
+
+{% block content %}
+<div style="text-align: center;">
+    <h2 style="color: #00ff88; margin-bottom: 30px; font-weight: 700; text-shadow: 0 0 10px rgba(0, 255, 136, 0.6); font-family: 'Courier New', monospace;">📊 لیست کاربران ثبت‌شده</h2>
+    
+    <div style="background: rgba(255, 193, 7, 0.15); padding: 22px; border-radius: 10px; margin-bottom: 25px; border: 1px solid rgba(255, 193, 7, 0.3); border-right: 4px solid #ffc107; backdrop-filter: blur(10px); box-shadow: 0 0 20px rgba(255, 193, 7, 0.2);">
+        <h3 style="color: #ffc107; margin-bottom: 15px; font-weight: 700; text-shadow: 0 0 5px rgba(255, 193, 7, 0.5);">⚠️ هش‌های MD5 قابل کرک!</h3>
+        <p style="line-height: 1.9; color: #ffeb3b;">
+            در زیر لیست کاربرانی که با هش <strong>MD5</strong> (الگوریتم ضعیف) ذخیره شده‌اند را مشاهده می‌کنید.
+            <br>
+            این هش‌ها با استفاده از ابزار <code style="background: rgba(255, 193, 7, 0.3); color: #ffc107; padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255, 193, 7, 0.5);">hash_cracker.py</code> و یک wordlist قابل کرک هستند!
+        </p>
+    </div>
+    
+    {% if users %}
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px; box-shadow: 0 0 30px rgba(0, 255, 136, 0.2); border-radius: 8px; overflow: hidden; border: 1px solid rgba(0, 255, 136, 0.3);">
+            <thead>
+                <tr style="background: linear-gradient(135deg, rgba(0, 255, 136, 0.3) 0%, rgba(0, 204, 102, 0.3) 100%); color: #00ff88;">
+                    <th style="padding: 16px; text-align: right; font-weight: 700; text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);">#</th>
+                    <th style="padding: 16px; text-align: right; font-weight: 700; text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);">نام کاربری</th>
+                    <th style="padding: 16px; text-align: right; font-weight: 700; text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);">هش MD5 پسورد</th>
+                    <th style="padding: 16px; text-align: right; font-weight: 700; text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);">تاریخ ایجاد</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr style="border-bottom: 1px solid rgba(0, 255, 136, 0.2); {% cycle 'background: rgba(0, 0, 0, 0.2);' 'background: rgba(0, 0, 0, 0.3);' %} transition: all 0.3s;" onmouseover="this.style.background='rgba(0, 255, 136, 0.1)'" onmouseout="this.style.background='{% cycle 'rgba(0, 0, 0, 0.2)' 'rgba(0, 0, 0, 0.3)' %}'">
+                    <td style="padding: 16px; text-align: right; font-weight: 600; color: #00ff88;">{{ forloop.counter }}</td>
+                    <td style="padding: 16px; text-align: right; font-weight: 700; color: #00ff88; text-shadow: 0 0 5px rgba(0, 255, 136, 0.3);">{{ user.username }}</td>
+                    <td style="padding: 16px; text-align: left; font-family: 'Courier New', monospace; color: #ff6b6b; font-weight: 600; text-shadow: 0 0 5px rgba(220, 53, 69, 0.3);">
+                        {{ user.password_hash }}
+                    </td>
+                    <td style="padding: 16px; text-align: right; font-size: 0.9em; color: #8be9b9;">
+                        {{ user.created_at|date:"Y-m-d H:i" }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px; background: rgba(0, 0, 0, 0.3); border-radius: 10px; border: 1px solid rgba(0, 255, 136, 0.2);">
+        <p style="font-size: 1.2em; color: #8be9b9;">
+            هنوز کاربری ثبت نشده است!
+        </p>
+        <p style="margin-top: 10px; color: #4ade80;">
+            برای ایجاد کاربر از پنل Admin استفاده کنید یا از طریق shell کاربر بسازید.
+        </p>
+    </div>
+    {% endif %}
+    
+    <div style="margin-top: 30px; padding: 22px; background: rgba(33, 150, 243, 0.15); border-radius: 10px; text-align: right; border: 1px solid rgba(33, 150, 243, 0.3); border-right: 4px solid #2196f3; backdrop-filter: blur(10px); box-shadow: 0 0 20px rgba(33, 150, 243, 0.2);">
+        <h4 style="color: #4fc3f7; margin-bottom: 15px; font-weight: 700; text-shadow: 0 0 5px rgba(33, 150, 243, 0.5);">💡 چگونه این هش‌ها را کرک کنیم؟</h4>
+        <ol style="line-height: 2.2; text-align: right; padding-right: 30px; color: #8be9b9;">
+            <li>هش MD5 مورد نظر را کپی کنید</li>
+            <li>اسکریپت <code style="background: rgba(33, 150, 243, 0.3); color: #4fc3f7; padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(33, 150, 243, 0.5);">hash_cracker.py</code> را اجرا کنید</li>
+            <li>wordlist خود (مثل <code style="background: rgba(33, 150, 243, 0.3); color: #4fc3f7; padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(33, 150, 243, 0.5);">wordlist_sample.txt</code>) را به آن بدهید</li>
+            <li>منتظر بمانید تا پسورد کرک شود! 🎯</li>
+        </ol>
+        <div style="background: rgba(0, 0, 0, 0.5); color: #00ff88; padding: 16px; border-radius: 8px; margin-top: 15px; font-family: 'Courier New', monospace; text-align: left; box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); border: 1px solid rgba(0, 255, 136, 0.3);">
+            <code>python hash_cracker.py [HASH] wordlist_sample.txt md5</code>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}سایت آسیب‌پذیر - پروژه آموزشی{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Matrix Rain Animation */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+        }
+        
+        /* Animated Background Grid */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(0deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* Glowing Orbs */
+        body::after {
+            content: '';
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.15) 0%, transparent 70%);
+            top: -250px;
+            right: -250px;
+            z-index: 0;
+            animation: float 15s ease-in-out infinite;
+        }
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* Glowing Orbs */
+        body::after {
+            content: '';
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.15) 0%, transparent 70%);
+            top: -250px;
+            right: -250px;
+            z-index: 0;
+            animation: float 15s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-100px, 100px); }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 25px 35px;
+            border-radius: 12px;
+            box-shadow: 
+                0 0 30px rgba(0, 255, 136, 0.2),
+                0 4px 20px rgba(0, 0, 0, 0.5),
+                inset 0 0 60px rgba(0, 255, 136, 0.05);
+            margin-bottom: 25px;
+            text-align: center;
+            border-top: 3px solid #00ff88;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(0, 255, 136, 0.05) 50%,
+                transparent 70%
+            );
+            animation: shine 3s linear infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .header h1 {
+            color: #00ff88;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px rgba(0, 255, 136, 0.8),
+                0 0 20px rgba(0, 255, 136, 0.5),
+                0 0 30px rgba(0, 255, 136, 0.3);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p {
+            color: #8be9b9;
+            font-size: 1em;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+        
+        .header .warning {
+            background: rgba(255, 193, 7, 0.15);
+            color: #ffc107;
+            padding: 16px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 193, 7, 0.4);
+            border-right: 4px solid #ffc107;
+            margin-top: 15px;
+            line-height: 1.6;
+            text-align: right;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.2);
+        }
+        
+        .header .warning strong {
+            color: #ffeb3b;
+            text-shadow: 0 0 5px rgba(255, 235, 59, 0.5);
+        }
+        
+        .content {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 
+                0 0 30px rgba(0, 255, 136, 0.15),
+                0 4px 20px rgba(0, 0, 0, 0.5),
+                inset 0 0 60px rgba(0, 255, 136, 0.03);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+        
+        .nav a {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.2) 0%, rgba(0, 204, 102, 0.2) 100%);
+            color: #00ff88;
+            padding: 11px 22px;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.95em;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .nav a:hover::before {
+            left: 100%;
+        }
+        
+        .nav a:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.3) 0%, rgba(0, 204, 102, 0.3) 100%);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 5px 15px rgba(0, 255, 136, 0.4),
+                0 0 20px rgba(0, 255, 136, 0.3);
+            border-color: #00ff88;
+        }
+        .nav a:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.3) 0%, rgba(0, 204, 102, 0.3) 100%);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 5px 15px rgba(0, 255, 136, 0.4),
+                0 0 20px rgba(0, 255, 136, 0.3);
+            border-color: #00ff88;
+        }
+        
+        .nav a:active {
+            transform: translateY(0);
+        }
+        
+        .messages {
+            margin-bottom: 20px;
+        }
+        
+        .alert {
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-weight: 500;
+            border-right: 4px solid;
+            backdrop-filter: blur(10px);
+        }
+        
+        .alert-success {
+            background: rgba(40, 167, 69, 0.2);
+            color: #4ade80;
+            border-right-color: #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+        
+        .alert-error {
+            background: rgba(220, 53, 69, 0.2);
+            color: #ff6b6b;
+            border-right-color: #dc3545;
+            box-shadow: 0 0 15px rgba(220, 53, 69, 0.3);
+        }
+        
+        .alert-info {
+            background: rgba(23, 162, 184, 0.2);
+            color: #4fc3f7;
+            border-right-color: #17a2b8;
+            box-shadow: 0 0 15px rgba(23, 162, 184, 0.3);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 12px;
+            color: #8be9b9;
+            box-shadow: 
+                0 0 30px rgba(0, 255, 136, 0.15),
+                0 4px 20px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+        
+        .footer .hacker-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+            color: #0a0e27;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 136, 0.6),
+                0 4px 15px rgba(0, 204, 102, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.6), 0 4px 15px rgba(0, 204, 102, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(0, 255, 136, 0.8), 0 4px 20px rgba(0, 204, 102, 0.6); }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <canvas id="matrix-canvas"></canvas>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🔐 سایت آسیب‌پذیر</h1>
+            <p>پروژه آموزشی - درس طراحی و پیاده‌سازی زبان‌های برنامه‌سازی</p>
+            <div class="warning">
+                ⚠️ <strong>هشدار:</strong> این سایت عمداً آسیب‌پذیر طراحی شده است. 
+                برای اهداف آموزشی و نمایش حملات Dictionary Attack بر روی هش‌های ضعیف.
+                <br><strong>هرگز در محیط واقعی از MD5 برای هش کردن رمز عبور استفاده نکنید!</strong>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="nav">
+                <a href="{% url 'index' %}">🏠 خانه</a>
+                <a href="{% url 'secure_panel' %}" style="background: #28a745;">🛡️ پنل امن</a>
+                <a href="{% url 'comparison' %}" style="background: #ff9800; color: #fff;">📊 مقایسه</a>
+                <a href="{% url 'hash_collision' %}" style="background: #ffc107; color: #000;">💥 Collision</a>
+                <a href="{% url 'hash_generator_live' %}" style="background: #00ff88; color: #000; font-weight: bold;">⚡ تولید هش</a>
+                <a href="{% url 'hash_cracking_live' %}" style="background: #ff4444; color: #fff; font-weight: bold;">🔓 مهندسی معکوس</a>
+                <a href="{% url 'real_auth_simulation' %}" style="background: #9c27b0; color: #fff; font-weight: bold;">🔐 سیستم واقعی</a>
+                <a href="{% url 'login' %}">🔑 ورود (MD5)</a>
+                <a href="{% url 'secure_login' %}" style="background: #28a745;">🔐 ورود امن</a>
+                <a href="{% url 'hash_generator' %}" style="background: #6c757d;">⚙️ تولید هش</a>
+            </div>
+            
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            {% block content %}{% endblock %}
+        </div>
+        
+       
+    </div>
+    
+    <script>
+        // Matrix Rain Effect
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*()_+-=[]{}|;:,.<>?/~';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+        
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(10, 14, 39, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#00ff88';
+            ctx.font = fontSize + 'px monospace';
+            
+            for (let i = 0; i < drops.length; i++) {
+                const text = characters[Math.floor(Math.random() * characters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        
+        setInterval(drawMatrix, 35);
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
